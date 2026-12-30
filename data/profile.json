@@ -1,0 +1,11 @@
+{
+ "name":"Charles Fanning",
+ "affiliation":"Kennesaw State University",
+ "position":"Ph.D. candidate in Data Science and Analytics",
+ "advisor":"Mehmet Emin Aktas",
+ "expected":"May 2027",
+ "email":"cfannin8@students.kennesaw.edu",
+ "intro":"My research develops the analysis and geometry of virtual persistence diagrams as data structures for representing change. My work introduces abstract harmonic analysis to persistence theory through virtual persistence diagram groups.",
+ "links":[["Google Scholar","https://scholar.google.com/citations?user=VoA9UwUAAAAJ&hl=en"],["ORCID","https://orcid.org/0009-0002-8251-2802"],["arXiv","https://arxiv.org/search/?searchtype=author&query=Fanning%2C+C"],["GitHub","https://github.com/cfanning8"],["LinkedIn","https://www.linkedin.com/in/charles-fanning-530493267/"],["ResearchGate","https://www.researchgate.net/profile/Charles-Fanning-2"]],
+ "education":[["Ph.D., Data Science and Analytics","Kennesaw State University","Expected May 2027"],["M.S., Data Science","Lewis University","May 2024"],["B.S., Mathematics","Lewis University","December 2023"]]
+}

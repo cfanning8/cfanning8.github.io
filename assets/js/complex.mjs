@@ -1,0 +1,20 @@
+import {filtrationPreset,persistence,bettiNumbers,validateFiltration,simplexKey} from "./math-core.mjs";
+import {createOrbit,drawComplex,drawBarcode,exportCanvas} from "./plots.mjs";
+const $=s=>document.querySelector(s);let data=filtrationPreset("tetra"),bars=persistence(data.simplices),time=3,dims=[true,true,true,true],barDims=[true,true,true,false],showLabels=true,timer=null;
+const canvas=$("#complex"),barcode=$("#barcode"),slider=$("#filtration-time");
+const orbit=createOrbit(canvas,cam=>drawComplex(canvas,cam,data.vertices,data.simplices,time,dims,showLabels),{az:-.6,el:.5});
+function maxTime(){return Math.max(4,...data.simplices.map(s=>s.t))}
+function redraw(){time=Number(slider.value);$("#time-output").value=time.toFixed(2);$("#time-output").textContent=time.toFixed(2);const active=data.simplices.filter(s=>s.t<=time);const counts=[0,1,2,3].map(k=>active.filter(s=>s.v.length===k+1).length);$("#complex-count").textContent=counts[0]+" vertices · "+counts[1]+" edges · "+counts[2]+" triangles · "+counts[3]+" tetrahedra";const b=bettiNumbers(bars,time);b.forEach((n,k)=>$("#betti-"+k).textContent=String(n));orbit.render();drawBarcode(barcode,bars,time,maxTime(),barDims);}
+function stop(){if(timer!==null){clearInterval(timer);timer=null}$("#play-filtration").textContent="Play";$("#play-filtration").setAttribute("aria-pressed","false")}
+function populate(){
+ $("#birth-rows").replaceChildren();
+ [...data.simplices].sort((a,b)=>a.v.length-b.v.length||simplexKey(a.v).localeCompare(simplexKey(b.v))).forEach(s=>{let tr=document.createElement("tr"),name=document.createElement("td"),val=document.createElement("td"),inp=document.createElement("input");name.textContent="{"+[...s.v].sort((a,b)=>a-b).join(", ")+"}";inp.type="number";inp.min="0";inp.max="8";inp.step=".25";inp.value=s.t;inp.setAttribute("aria-label","Birth time of simplex "+name.textContent);val.append(inp);tr.append(name,val);$("#birth-rows").append(tr);inp.addEventListener("change",()=>{let old=s.t,v=inp.valueAsNumber;if(!Number.isFinite(v)||v<0||v>8){inp.value=old;$("#filtration-status").textContent="Enter a birth time from 0 to 8.";return}try{s.t=v;validateFiltration(data.simplices);bars=persistence(data.simplices);slider.max=maxTime();$("#filtration-status").textContent="Filtration updated.";redraw()}catch{ s.t=old;inp.value=old;$("#filtration-status").textContent="A face must be born no later than any simplex that contains it. Change its birth time first."}})});
+}
+function load(){stop();data=filtrationPreset($("#complex-preset").value);bars=persistence(data.simplices);slider.min=0;slider.max=maxTime();slider.value=3;$("#filtration-status").textContent="";populate();orbit.reset();redraw();}
+$("#complex-preset").addEventListener("change",load);slider.addEventListener("input",()=>{stop();redraw()});
+$("#play-filtration").addEventListener("click",()=>{if(timer!==null){stop();return}if(+slider.value>=+slider.max)slider.value=0;$("#play-filtration").textContent="Pause";$("#play-filtration").setAttribute("aria-pressed","true");timer=setInterval(()=>{let next=+slider.value+.05;slider.value=Math.min(+slider.max,next);redraw();if(+slider.value>=+slider.max)stop()},45)});
+$("#reset-filtration").addEventListener("click",load);$("#camera-reset").addEventListener("click",orbit.reset);$("#export-complex").addEventListener("click",()=>exportCanvas(canvas,"simplicial-complex"));
+document.querySelectorAll("[data-dimension]").forEach(x=>x.addEventListener("change",()=>{dims[+x.dataset.dimension]=x.checked;redraw()}));document.querySelectorAll("[data-bar-dimension]").forEach(x=>x.addEventListener("change",()=>{barDims[+x.dataset.barDimension]=x.checked;redraw()}));
+$("#vertex-labels").addEventListener("change",e=>{showLabels=e.target.checked;redraw()});
+$("#export-barcode").addEventListener("click",()=>exportCanvas(barcode,"persistence-barcode"));
+new ResizeObserver(()=>drawBarcode(barcode,bars,time,maxTime(),barDims)).observe(barcode);window.addEventListener("themechange",redraw);populate();redraw();
