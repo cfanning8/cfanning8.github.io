@@ -13,3 +13,30 @@ test("tetrahedral boundary, then solid tetrahedron",()=>{let q=filtrationPreset(
 test("cycle is filled by cone, octahedral surface by solid",()=>{for(let [k,t,dim,death] of [["cycle",1,1,3],["octa",2,2,4]]){const bars=persistence(filtrationPreset(k).simplices);assert.equal(bettiNumbers(bars,t)[dim],1);assert.equal(bettiNumbers(bars,death)[dim],0)}});
 test("invalid filtrations are rejected",()=>{assert.throws(()=>validateFiltration([{v:[0],t:0},{v:[1],t:2},{v:[0,1],t:1}]))});
 test("matches independent SciPy fixtures",()=>{const f=JSON.parse(fs.readFileSync(new URL("./reference-fixtures.json",import.meta.url)));for(const q of f.cases){for(const p of q.samples){close(rank(q.ps,p.s,p.t),p.rank);close(surface(q.ps,p.s,p.t-p.s,q.sigma,q.power),p.surface,1e-10);for(const [k,v] of Object.entries(p.layers))close(landscape(q.ps,p.s,+k),v,1e-11)}const im=persistenceImage(q.ps,q.n,q.sigma,q.power);for(let j=0;j<q.n;j++)for(let i=0;i<q.n;i++)close(im[j][i],q.image[j][i],2e-11)}});
+
+import {restrictBarcode,finiteDiagram,removeSimplex,addSimplexWithFaces} from "../assets/js/math-core.mjs";
+test("prefix barcodes agree with independent reduction at each filtration value",()=>{
+ for(const key of ["tetra","cycle","octa"]){
+  const {simplices}=filtrationPreset(key);
+  const bars=persistence(simplices);
+  for(const t of [0,.5,1,1.5,2,3,4]){
+   assert.deepEqual(restrictBarcode(bars,t),persistence(simplices.filter(s=>s.t<=t)),key+" "+t);
+  }
+ }
+});
+test("finite transfer preserves coordinates and multiplicity, omits essential classes and other dimensions",()=>{
+ const bars=[{dim:1,birth:.25,death:2.75},{dim:1,birth:.25,death:2.75},{dim:1,birth:1,death:Infinity},{dim:0,birth:0,death:1}];
+ assert.deepEqual(finiteDiagram(bars,1),[{x:.25,y:2.75,m:2}]);
+ assert.deepEqual(finiteDiagram(bars,2),[]);
+});
+test("adding tetrahedron inserts its faces and rejects later faces without mutating input",()=>{
+ const original=[{v:[0],t:0},{v:[1],t:0},{v:[2],t:0},{v:[3],t:0}];
+ const next=addSimplexWithFaces(original,[3,2,1,0],2,4);
+ assert.equal(next.length,15);assert.ok(validateFiltration(next));assert.equal(original.length,4);
+ assert.throws(()=>addSimplexWithFaces([{v:[0],t:2}],[0,1],1,2));
+ assert.throws(()=>addSimplexWithFaces(original,[0,0],2,4));
+});
+test("deleting a face removes all cofaces while keeping the remaining filtration valid",()=>{
+ const {simplices}=filtrationPreset("tetra");const remaining=removeSimplex(simplices,[0,1]);
+ assert.equal(remaining.length,11);assert.ok(validateFiltration(remaining));assert.ok(remaining.every(s=>!(s.v.includes(0)&&s.v.includes(1))));
+});

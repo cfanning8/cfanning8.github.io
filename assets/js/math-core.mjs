@@ -87,3 +87,23 @@ export function filtrationPreset(key){
  }
  return {vertices,simplices};
 }
+
+// The persistence module restricted to the sublevel set at time t.
+// Classes alive at t have no observed death in this restricted filtration.
+export function restrictBarcode(bars,t){return bars.filter(b=>b.birth<=t).map(b=>({...b,death:b.death<=t?b.death:Infinity}))}
+export function finiteDiagram(bars,dimension){
+ const groups=new Map();for(const b of bars){if(b.dim!==dimension||!Number.isFinite(b.death)||!(b.birth<b.death))continue;const key=b.birth+','+b.death;if(!groups.has(key))groups.set(key,{x:b.birth,y:b.death,m:0});groups.get(key).m++}
+ return [...groups.values()];
+}
+export function removeSimplex(simplices,vertices){
+ return simplices.filter(s=>!vertices.every(v=>s.v.includes(v)));
+}
+export function addSimplexWithFaces(simplices,vertices,birth,vertexCount){
+ if(!Number.isFinite(birth)||birth<0||birth>8)throw new Error('Birth must be between 0 and 8.');
+ if(!vertices.length||vertices.length>4||new Set(vertices).size!==vertices.length||vertices.some(v=>!Number.isInteger(v)||v<0||v>=vertexCount))throw new Error('Enter one to four distinct existing vertex numbers.');
+ const next=simplices.map(s=>({v:[...s.v],t:s.t})),map=new Map(next.map(s=>[simplexKey(s.v),s]));
+ const simplex=vertices.slice().sort((a,b)=>a-b);if(map.has(simplexKey(simplex)))throw new Error('This simplex already exists.');
+ function insert(v){const key=simplexKey(v);if(map.has(key)){if(map.get(key).t>birth)throw new Error('A face has a later birth time.');return}
+  for(const f of faces(v))insert(f);const item={v,t:birth};next.push(item);map.set(key,item)}
+ insert(simplex);validateFiltration(next);return next;
+}
