@@ -1,15 +1,20 @@
 import {filtrationPreset,persistence,bettiNumbers,validateFiltration,simplexKey,restrictBarcode,finiteDiagram,removeSimplex,addSimplexWithFaces} from "./math-core.mjs";
-import {createOrbit,drawComplex,drawBarcode,drawPersistenceDiagram,exportCanvas} from "./plots.mjs";
+import {createOrbit,drawComplex,drawBarcode,drawDiagram,exportCanvas} from "./plots.mjs";
 const $=s=>document.querySelector(s);
 let data=filtrationPreset("tetra"),bars=persistence(data.simplices),time=3,dims=[true,true,true,true],barDims=[true,true,true,false],showLabels=true,timer=null;
 const canvas=$("#complex"),barcode=$("#barcode"),pd=$("#homology-diagram"),slider=$("#filtration-time");
 const orbit=createOrbit(canvas,cam=>drawComplex(canvas,cam,data.vertices,data.simplices,time,dims,showLabels),{az:-Math.PI*58/180,el:Math.PI*24/180});
 const maxTime=()=>Math.max(4,...data.simplices.map(s=>s.t));
 const status=(msg,error=false)=>{const el=$("#filtration-status");el.textContent=msg;el.classList.toggle('error',error)};
+const pdOrbit=createOrbit(pd,cam=>drawDiagram(pd,cam,finiteDiagram(displayedBars(),Number($("#transfer-dimension").value)),"r2"),{az:-Math.PI*58/180,el:Math.PI*24/180});
 function displayedBars(){return $("#persistence-scope").value==="full"?bars:restrictBarcode(bars,time)}
 function drawPersistence(){
  const shown=displayedBars(),end=maxTime();
- drawBarcode(barcode,shown,time,end,barDims);drawPersistenceDiagram(pd,shown,end,barDims);
+ drawBarcode(barcode,shown,time,end,barDims);pdOrbit.render();
+ const dimension=Number($("#transfer-dimension").value);
+ const essential=shown.filter(b=>b.dim===dimension&&!Number.isFinite(b.death));
+ const groups=new Map();for(const b of essential)groups.set(b.birth,(groups.get(b.birth)||0)+1);
+ $("#essential-intervals").textContent=essential.length?"Intervals with no observed death: "+[...groups].map(([b,n])=>"["+b+", ∞)"+(n>1?" × "+n:"")).join(", "):"No intervals at infinity.";
  const prefix=$("#persistence-scope").value!=="full";
  $("#persistence-note").textContent=prefix?"Intervals with no observed death are shown at infinity.":"Dashed line: current filtration parameter.";
 }
@@ -38,7 +43,7 @@ $("#complex-preset").addEventListener("change",load);slider.addEventListener("in
 $("#play-filtration").addEventListener("click",()=>{if(timer!==null){stop();return}if(+slider.value>=+slider.max)slider.value=0;$("#play-filtration").textContent="Pause";$("#play-filtration").setAttribute("aria-pressed","true");timer=setInterval(()=>{slider.value=Math.min(+slider.max,+slider.value+.05);redraw();if(+slider.value>=+slider.max)stop()},55)});
 $("#reset-filtration").addEventListener("click",load);$("#complex-camera-reset").addEventListener("click",orbit.reset);
 $("#export-complex").addEventListener("click",()=>exportCanvas(canvas,"simplicial-complex"));
-$("#persistence-scope").addEventListener("change",drawPersistence);
+$("#persistence-scope").addEventListener("change",drawPersistence);$("#transfer-dimension").addEventListener("change",()=>{drawPersistence();});
 document.querySelectorAll("[data-dimension]").forEach(x=>x.addEventListener("change",()=>{dims[+x.dataset.dimension]=x.checked;redraw()}));
 document.querySelectorAll("[data-bar-dimension]").forEach(x=>x.addEventListener("change",()=>{barDims[+x.dataset.barDimension]=x.checked;drawPersistence()}));
 $("#vertex-labels").addEventListener("change",e=>{showLabels=e.target.checked;redraw()});
@@ -47,6 +52,6 @@ $("#export-homology-diagram").addEventListener("click",()=>exportCanvas(pd,"pers
 $("#add-vertex").addEventListener("click",()=>{if(data.vertices.length>=16){status('Maximum 16 vertices.',true);return}const i=data.vertices.length;const a=i*2.39996;data.vertices.push([+(1.3*Math.cos(a)).toFixed(2),+(1.3*Math.sin(a)).toFixed(2),0]);data.simplices.push({v:[i],t:Math.round(time*4)/4});status('');update()});
 $("#add-simplex").addEventListener("click",()=>{try{const raw=$("#simplex-vertices").value.trim();if(!raw||!/^\d+(?:\s*[, ]\s*\d+)*$/.test(raw))throw new Error('Enter vertex numbers separated by commas or spaces.');const v=raw.split(/[ ,]+/).map(Number);data.simplices=addSimplexWithFaces(data.simplices,v,$("#simplex-birth").valueAsNumber,data.vertices.length);$("#simplex-vertices").value='';status('');update()}catch(e){status(e.message,true)}});
 for(const which of ['a','b'])$("#transfer-"+which).addEventListener("click",()=>{const points=finiteDiagram(displayedBars(),Number($("#transfer-dimension").value));window.dispatchEvent(new CustomEvent('transferdiagram',{detail:{which,points}}));location.hash='virtual-persistence-diagrams'});
-new ResizeObserver(drawPersistence).observe(barcode);new ResizeObserver(drawPersistence).observe(pd);
+if(typeof ResizeObserver!=="undefined")new ResizeObserver(drawPersistence).observe(barcode);else window.addEventListener("resize",drawPersistence);
 window.addEventListener("themechange",redraw);window.addEventListener("labchange",()=>{if(!$("#persistent-homology").hidden)redraw()});
 populate();redraw();

@@ -13,11 +13,11 @@ function getResult(){return op==="a"?normalize(state.a,domain):op==="b"?normaliz
 function opLabel(){return {a:"A",b:"B",diff:"A − B",sum:"A + B"}[op]}
 function refresh(){result=getResult();$("#diagram-title").textContent=opLabel();let n=result.reduce((s,p)=>s+Math.abs(p.m),0),positive=result.filter(p=>p.m>0).reduce((s,p)=>s+p.m,0),negative=n-positive;$("#diagram-result").textContent=result.length?result.map(p=>(p.m>0?"+":"")+p.m+" · ("+Number(p.x.toFixed(3))+", "+Number(p.y.toFixed(3))+")").join("  ;  "):"0 (empty support)";$("#support-count").textContent=result.length+" support "+(result.length===1?"point":"points")+" · total +"+positive+" / −"+negative;$("#domain-description").textContent=domainSpecs[domain].desc;orbit.render();showVectorControls();orb2.render();}
 function buildRows(){
- table.replaceChildren();const grid=domain==="proper"?warpedGrid:null;$("#coordinate-heading").textContent=grid?"Grid point":domain==="circle"?"Real":"Birth";$("#death-heading").textContent=grid?"":domain==="circle"?"Imaginary":"Death";
+ table.replaceChildren();const grid=domain==="proper"?warpedGrid:null;$("#coordinate-heading").textContent=grid?"Grid point":"Birth";$("#death-heading").textContent=grid?"":"Death";
  state[which].forEach((p,i)=>{
   let tr=document.createElement("tr");
   function cell(){let d=document.createElement("td");tr.append(d);return d}
-  function numeric(field,d){let v=document.createElement("input");v.type="number";v.value=+p[field].toFixed(5);v.step=field==="m"||domain==="z2"?"1":"0.1";v.setAttribute("aria-label",which.toUpperCase()+" point "+(i+1)+" "+({x:domain==="circle"?"real coordinate":"birth",y:domain==="circle"?"imaginary coordinate":"death",m:"multiplicity"}[field]));v.addEventListener("change",()=>{let value=v.valueAsNumber;if(!Number.isFinite(value)||field==="m"&&(!Number.isInteger(value)||Math.abs(value)>128)||field!=="m"&&(Math.abs(value)>(domain==="r2"?8:3)||domain==="z2"&&!Number.isInteger(value))){v.value=+p[field].toFixed(5);setStatus(field==="m"?"Use an integer between −128 and 128.":(domain==="r2"?"Use coordinates in [−8, 8].":"Use valid coordinates in [−3, 3]."),true);return}
+  function numeric(field,d){let v=document.createElement("input");v.type="number";v.value=+p[field].toFixed(5);v.step=field==="m"||domain==="z2"?"1":"0.1";v.setAttribute("aria-label",which.toUpperCase()+" point "+(i+1)+" "+({x:"birth",y:"death",m:"multiplicity"}[field]));v.addEventListener("change",()=>{let value=v.valueAsNumber;if(!Number.isFinite(value)||field==="m"&&(!Number.isInteger(value)||Math.abs(value)>128)||field!=="m"&&(Math.abs(value)>(domain==="r2"?8:3)||domain==="z2"&&!Number.isInteger(value))){v.value=+p[field].toFixed(5);setStatus(field==="m"?"Use an integer between −128 and 128.":(domain==="r2"?"Use coordinates in [−8, 8].":"Use valid coordinates in [−3, 3]."),true);return}
    let q={...p,[field]:value};if(domainSpecs[domain].intervals&&q.x>q.y){v.value=+p[field].toFixed(5);setStatus("Birth must not exceed death.",true);return}Object.assign(p,q);setStatus("");refresh()});d.append(v)}
   if(grid){let s=document.createElement("select");s.setAttribute("aria-label",which.toUpperCase()+" point "+(i+1)+" grid vertex");grid.forEach((q,j)=>{let opt=new Option("("+q.i+", "+q.j+")",j);if(Math.hypot(q.x-p.x,q.y-p.y)<1e-7)opt.selected=true;s.add(opt)});s.addEventListener("change",()=>{let q=grid[+s.value];p.x=q.x;p.y=q.y;refresh()});let d=cell();d.colSpan=2;d.append(s)}
   else{numeric("x",cell());numeric("y",cell())}
@@ -25,7 +25,7 @@ function buildRows(){
   let del=document.createElement("button");del.type="button";del.className="del";del.textContent="×";del.setAttribute("aria-label","Remove "+which.toUpperCase()+" point "+(i+1));del.addEventListener("click",()=>{state[which].splice(i,1);buildRows();refresh()});cell().append(del);table.append(tr)
  });
 }
-function showVectorControls(){let valid=domainSpecs[domain].intervals;$("#vector-disabled").hidden=valid;$("#vector-content").hidden=!valid;$("#gaussian-options").hidden=!(kind==="surface"||kind==="image");$("#image-options").hidden=kind!=="image";$("#landscape-options").hidden=kind!=="landscape";$("#vector-camera-reset").hidden=false;}
+function showVectorControls(){let valid=domainSpecs[domain].intervals||domain==="proper"&&result.every(p=>p.x<=p.y);$("#vector-disabled").hidden=valid;$("#vector-content").hidden=!valid;$("#gaussian-options").hidden=!(kind==="surface"||kind==="image");$("#image-options").hidden=kind!=="image";$("#landscape-options").hidden=kind!=="landscape";$("#vector-camera-reset").hidden=false;}
 const descriptions={
  rank:["Signed rank function","ρ(s,t) = ∑ mᵢ · 1{bᵢ ≤ s ≤ t < dᵢ}","For s ≤ t, the sum of the signed multiplicities of the intervals containing s and t."],
  surface:["Signed persistence surface","S(u,v) = ∑ mᵢ (dᵢ−bᵢ)ᵖ φσ(u−bᵢ, v−(dᵢ−bᵢ))","Here φσ is the centered isotropic Gaussian density. The coordinates are birth and persistence."],
@@ -34,7 +34,7 @@ const descriptions={
  landscape:["Signed persistence landscape","λₖ(t) = ∫₀∞ 1{ρ(t−h,t+h) ≥ k} dh, k > 0","For negative k, integrate −1 over the region where ρ(t−h,t+h) ≤ k."]
 };
 function renderVector(cam){
- if(!domainSpecs[domain].intervals)return;
+ if(!(domainSpecs[domain].intervals||domain==="proper"&&result.every(p=>p.x<=p.y)))return;
  const desc=descriptions[kind];
  $("#vector-title").textContent=desc[0];$("#vector-formula").textContent=desc[1];$("#vector-explanation").textContent=desc[2];
  drawVector(vcanvas,cam,result,domain,kind,sigma,power,resolution,layer);

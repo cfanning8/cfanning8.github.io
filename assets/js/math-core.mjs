@@ -1,6 +1,7 @@
 // Numerical routines adapted from the supplied virtual_persistence_diagrams.py.
 // A point is {x,y,m}; m is a signed integer. Diagonal points are zero.
-export const POS="#dc143c", NEG="#87ceeb";
+export const POS="#dc143c";
+export const NEG="#87ceeb";
 export function warp(i,j){const s=1+.48*Math.hypot(i,j)**1.7;return [s*i,s*j];}
 const scale=3/Math.max(...Array.from({length:49},(_,k)=>warp(k%7-3,Math.floor(k/7)-3)).flat().map(Math.abs));
 export const warpedGrid=Array.from({length:49},(_,k)=>{const i=k%7-3,j=Math.floor(k/7)-3;const [x,y]=warp(i,j).map(v=>v*scale);return {i,j,x,y};});

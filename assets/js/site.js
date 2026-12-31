@@ -29,3 +29,9 @@ if(sectionLinks.length){
  window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);window.addEventListener('hashchange',schedule);
  search?.addEventListener('input',schedule);kind?.addEventListener('change',schedule);schedule();
 }
+
+// An incomplete upload must present a useful error rather than an inert lab.
+window.addEventListener('load',()=>{
+ const notice=document.getElementById('lab-loading');
+ if(notice&&!notice.hidden&&notice.textContent.startsWith('Loading'))notice.textContent='The interactive script did not load. Check that the full assets/js folder is available and reload the page.';
+});
