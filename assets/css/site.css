@@ -218,3 +218,61 @@ body{
 @media(max-width:800px){.wrap{padding-inline:22px}.hero{grid-template-columns:1fr;padding:42px 0 35px}.hero h1{font-size:62px}.hero-figure canvas{height:350px}.research-grid,.project-grid{grid-template-columns:1fr}.research-tile{min-height:0;padding:20px 23px}.research-head{grid-template-columns:1fr;gap:24px}.research-hero-figure .research-figure img{max-height:330px}.workspace{grid-template-columns:1fr}.controls-panel{position:static;max-height:none;overflow:visible}.research-section{padding:22px}.research-section-head{margin:-22px -22px 17px;padding:18px 20px}.plot,.vector-panel .plot{height:370px}.lab-tabs a{font-size:13px;padding:10px 7px}.persistence-pair>div+div .plot{height:330px}}
 @media(max-width:450px){.wrap{padding-inline:17px}.wordmark{font-size:21px}.wordmark::before{left:-8px;width:2px}.hero h1{font-size:53px}.hero-figure canvas{height:290px}.figure-foot{padding:12px 14px}.plot,.vector-panel .plot{height:315px}.persistence-pair>div+div .plot{height:300px}.hero-figure{border-radius:16px}.page-head h1{font-size:45px}.section-heading h2{font-size:29px}.section-heading a{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Research: one scrollable content column alongside the section navigator. */
+.research-content{min-width:0;gap:48px;padding-bottom:48px}
+.research-section{min-width:0;border:0;border-radius:0;box-shadow:none;background:transparent;padding:0;scroll-margin-top:0}
+.research-card{min-width:0;border:1px solid var(--line);border-left:4px solid var(--section-accent);border-radius:20px;padding:30px;background:var(--paper);box-shadow:var(--shadow)}
+.research-section .research-context{max-width:none;width:100%;margin:0 0 22px}
+.research-card .result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.theme-applications .result-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.research-section .related-details{margin:14px 0 0;padding:13px 18px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.research-section .related-details summary{color:var(--accent-dark)}
+.research-section .related-details[open] summary{margin-bottom:12px}
+.research-section .future{margin:23px 0 0;padding:20px 22px}
+.research-section .future li+li{margin-top:7px}
+.research-section .future ul{margin-bottom:0}
+.research-layout .research-section,.publication-group,.course-files{scroll-margin-top:0}
+.research-section-head h2{overflow-wrap:break-word}
+.abstract{margin:14px 0 0;padding:10px 0 0}
+.abstract-text{font-size:15px;line-height:1.65;overflow-wrap:anywhere}
+.abstract-link{margin:12px 0}
+.katex{font-size:1.05em}
+.katex math{font-family:math;max-width:100%;overflow-wrap:normal}
+.definition .formula{overflow-x:auto}
+.controls-panel{position:static;max-height:none;overflow:visible;min-width:0}
+.controls-panel .panel-head{position:static}
+.editor-scroll{max-height:none;overflow:visible}
+.random-settings{border-left:2px solid var(--accent);padding:0 0 8px 12px;margin:-5px 0 17px}
+.random-settings .form-row{margin-bottom:10px}
+.persistence-plot-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px 0}
+.persistence-plot-head h3{margin:0;padding:0!important}
+.project-title h3{margin:0}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:0 0 55px}
+.course-tile{display:flex;flex-direction:column;border:1px solid var(--line);border-left:4px solid var(--section-accent);background:var(--paper);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.course-tile-head{padding:25px 27px;background:linear-gradient(120deg,var(--tint),var(--paper))}
+.course-tile-head h2{font:normal clamp(25px,3vw,35px)/1.13 var(--serif);margin:10px 0 0;letter-spacing:-.025em}
+.course-tile-head h2 a{color:var(--ink)}
+.course-tile-body{display:flex;flex-direction:column;flex:1;padding:24px 27px}
+.course-tile-body p{margin:0 0 14px}
+.course-credit{color:var(--muted);font-size:14px}
+.course-tile-body .linkrow{margin-top:auto;padding-top:14px;gap:10px}
+.breadcrumbs{padding:22px 0 0;color:var(--muted);font-size:14px}
+.course-page-head{padding-top:25px}
+.course-files{padding:26px 0 35px}
+.assignment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.assignment{border:1px solid var(--line);border-radius:13px;padding:18px 20px;background:var(--panel-gradient);box-shadow:0 4px 14px #0a254b0a}
+.assignment h3{margin:0 0 9px;font-size:18px}
+.file-links{display:flex;flex-wrap:wrap;gap:10px 20px;font-size:14px}
+.week-list{display:grid;gap:10px;margin:15px 0 30px}
+.course-week{margin:0;border:1px solid var(--line);border-radius:12px;padding:0;background:var(--paper);overflow:hidden}
+.course-week summary{padding:15px 20px;background:linear-gradient(120deg,var(--blue-tint),var(--paper));font-weight:650}
+.course-week ul{padding:0;margin:0;list-style:none}
+.course-week li{display:flex;align-items:center;gap:12px;padding:13px 20px;border-top:1px solid var(--line)}
+.lesson-number{font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.course-week li a{flex:1;display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.file-kind{font-size:12px;color:var(--muted);white-space:nowrap}
+@media(min-width:1050px){.research-layout>.local-nav{align-self:start}.research-layout .research-section{scroll-margin-top:0}}
+@media(min-width:951px) and (max-width:1100px){.nav{display:none;position:absolute;top:79px;left:0;right:0;background:var(--paper);border-bottom:1px solid var(--line);padding:12px 22px 20px;flex-direction:column;align-items:stretch;gap:0}.nav.open{display:flex}.menu-toggle{display:grid}.nav a{padding:11px 0}}
+@media(max-width:800px){.research-card{padding:22px}.research-content{gap:35px}.research-card .result-grid,.theme-applications .result-grid,.course-grid{grid-template-columns:1fr}.course-tile-head,.course-tile-body{padding:20px}.research-section .future{padding:16px 18px}}
+@media(max-width:480px){.assignment-grid{grid-template-columns:1fr}.course-week li{padding:12px 15px}.course-week li a{font-size:14px}.course-week summary{padding:13px 15px}.research-card{padding:22px}.check-grid label{white-space:nowrap}}

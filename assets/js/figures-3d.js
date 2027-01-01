@@ -18,6 +18,7 @@ modules["math-core.mjs"]=(function(){
 // A point is {x,y,m}; m is a signed integer. Diagonal points are zero.
 const POS="#dc143c";
 const NEG="#87ceeb";
+const HOMOLOGY_COLORS=["#4785b3","#dc143c","#8b62af","#3e917d"];
 function warp(i,j){const s=1+.48*Math.hypot(i,j)**1.7;return [s*i,s*j];}
 const scale=3/Math.max(...Array.from({length:49},(_,k)=>warp(k%7-3,Math.floor(k/7)-3)).flat().map(Math.abs));
 const warpedGrid=Array.from({length:49},(_,k)=>{const i=k%7-3,j=Math.floor(k/7)-3;const [x,y]=warp(i,j).map(v=>v*scale);return {i,j,x,y};});
@@ -82,7 +83,7 @@ function persistence(simplices){
  return bars.sort((a,b)=>a.dim-b.dim||a.birth-b.birth||a.death-b.death)
 }
 const bettiNumbers=(bars,t)=>[0,1,2,3].map(k=>bars.filter(b=>b.dim===k&&b.birth<=t&&t<b.death).length);
-function filtrationPreset(key){
+function filtrationPreset(key,options={}){
  let vertices,simplices=[],add=(v,t)=>simplices.push({v,t});
  if(key==="tetra"){
   vertices=[[-1.06,-.72,-.55],[1.06,-.72,-.55],[0,1.1,-.55],[0,0,1.2]];
@@ -93,6 +94,33 @@ function filtrationPreset(key){
   for(let i=0;i<6;i++)add([i,(i+1)%6],1);
   for(let i=0;i<6;i++)add([i,6],2);
   for(let i=0;i<6;i++)add([i,(i+1)%6,6],3);
+ }else if(key.startsWith("random-")){
+  const count=Math.min(12,Math.max(4,Math.round(options.count||9))),dim=options.maxDimension===2?2:3;
+  const rand=options.random||Math.random;
+  vertices=Array.from({length:count},()=>{
+   if(key==="random-square")return [2.4*(rand()-.5),2.4*(rand()-.5),0];
+   const a=2*Math.PI*rand();
+   if(key==="random-circle")return [1.2*Math.cos(a),1.2*Math.sin(a),0];
+   const z=2*rand()-1,r=1.2*(key==="random-ball"?Math.cbrt(rand()):1),q=Math.sqrt(1-z*z);
+   return [r*q*Math.cos(a),r*q*Math.sin(a),r*z];
+  });
+  const distance=(i,j)=>Math.hypot(...vertices[i].map((x,k)=>x-vertices[j][k]));
+  // Vietoris--Rips filtration: each simplex enters at its diameter.
+  function expand(v,start,t){if(v.length)add(v,t);if(v.length===dim+1)return;
+   for(let i=start;i<count;i++){let d=t;for(const j of v)d=Math.max(d,distance(i,j));expand([...v,i],i+1,d)}
+  }
+  expand([],0,0);
+ }else if(key==="triangle"||key==="square"){
+  const n=key==="triangle"?3:4;vertices=Array.from({length:n},(_,i)=>[1.2*Math.cos(2*Math.PI*i/n),1.2*Math.sin(2*Math.PI*i/n),0]);
+  vertices.forEach((_,i)=>add([i],0));for(let i=0;i<n;i++)add([i,(i+1)%n],1);
+  if(n===4)add([0,2],2);for(let i=1;i<n-1;i++)add([0,i,i+1],3);
+ }else if(key==="annulus"){
+  const n=4;vertices=[1.45,.60].flatMap(r=>Array.from({length:n},(_,i)=>[r*Math.cos(2*Math.PI*i/n),r*Math.sin(2*Math.PI*i/n),0]));
+  vertices.forEach((_,i)=>add([i],0));
+  for(let i=0;i<n;i++){let j=(i+1)%n;add([i,j],1);add([i+n,j+n],1);add([i,i+n],2);add([i,j+n],2);add([i,j,j+n],3);add([i,i+n,j+n],3)}
+ }else if(key==="suspension"){
+  const n=5;vertices=Array.from({length:n},(_,i)=>[1.2*Math.cos(2*Math.PI*i/n),1.2*Math.sin(2*Math.PI*i/n),0]);vertices.push([0,0,1.3],[0,0,-1.3]);vertices.forEach((_,i)=>add([i],0));
+  for(let i=0;i<n;i++){let j=(i+1)%n;add([i,j],1);for(const a of [n,n+1]){add([i,a],2);add([i,j,a],3)}}
  }else{
   vertices=[[1.2,0,0],[-1.2,0,0],[0,1.2,0],[0,-1.2,0],[0,0,1.2],[0,0,-1.2],[0,0,0]];
   for(let i=0;i<6;i++)add([i],0);add([6],3);
@@ -125,7 +153,12 @@ function addSimplexWithFaces(simplices,vertices,birth,vertexCount){
  insert(simplex);validateFiltration(next);return next;
 }
 
-return {POS,NEG,warp,warpedGrid,domainSpecs,isDistinguished,normalize,combine,intervals,rank,betti,surface,normalMass,persistenceImage,landscape,landscapeKnots,bettiCurve,simplexKey,faces,validateFiltration,persistence,bettiNumbers,filtrationPreset,restrictBarcode,finiteDiagram,removeSimplex,addSimplexWithFaces};
+return {POS,NEG,HOMOLOGY_COLORS,warp,warpedGrid,domainSpecs,isDistinguished,normalize,combine,intervals,rank,betti,surface,normalMass,persistenceImage,landscape,landscapeKnots,bettiCurve,simplexKey,faces,validateFiltration,persistence,bettiNumbers,filtrationPreset,restrictBarcode,finiteDiagram,removeSimplex,addSimplexWithFaces};
+})();
+modules["vector-formulas.mjs"]=(function(){
+const vectorFormulas={"rank":"<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ρ</mi><mo stretchy=\"false\">(</mo><mi>s</mi><mo separator=\"true\">,</mo><mi>t</mi><mo stretchy=\"false\">)</mo><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>m</mi><mi>i</mi></msub><msub><mn mathvariant=\"bold\">1</mn><mrow><mo stretchy=\"false\">{</mo><msub><mi>b</mi><mi>i</mi></msub><mo>≤</mo><mi>s</mi><mo>≤</mo><mi>t</mi><mo>&lt;</mo><msub><mi>d</mi><mi>i</mi></msub><mo stretchy=\"false\">}</mo></mrow></msub></mrow><annotation encoding=\"application/x-tex\">\\rho(s,t)=\\sum_i m_i\\mathbf{1}_{\\{b_i\\le s\\le t&lt;d_i\\}}</annotation></semantics></math></span>","surface":"<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>S</mi><mo stretchy=\"false\">(</mo><mi>u</mi><mo separator=\"true\">,</mo><mi>v</mi><mo stretchy=\"false\">)</mo><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>m</mi><mi>i</mi></msub><mo stretchy=\"false\">(</mo><msub><mi>d</mi><mi>i</mi></msub><mo>−</mo><msub><mi>b</mi><mi>i</mi></msub><msup><mo stretchy=\"false\">)</mo><mi>p</mi></msup><msub><mi>ϕ</mi><mi>σ</mi></msub><mo stretchy=\"false\">(</mo><mi>u</mi><mo>−</mo><msub><mi>b</mi><mi>i</mi></msub><mo separator=\"true\">,</mo><mi>v</mi><mo>−</mo><mo stretchy=\"false\">(</mo><msub><mi>d</mi><mi>i</mi></msub><mo>−</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">)</mo></mrow><annotation encoding=\"application/x-tex\">S(u,v)=\\sum_i m_i(d_i-b_i)^p\\phi_\\sigma(u-b_i,v-(d_i-b_i))</annotation></semantics></math></span>","image":"<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>I</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><mo>=</mo><msub><mo>∫</mo><mrow><mi mathvariant=\"normal\">p</mi><mi mathvariant=\"normal\">i</mi><mi mathvariant=\"normal\">x</mi><mi mathvariant=\"normal\">e</mi><mi mathvariant=\"normal\">l</mi></mrow></msub><mi>S</mi><mo stretchy=\"false\">(</mo><mi>u</mi><mo separator=\"true\">,</mo><mi>v</mi><mo stretchy=\"false\">)</mo><mtext> </mtext><mi>d</mi><mi>u</mi><mtext> </mtext><mi>d</mi><mi>v</mi></mrow><annotation encoding=\"application/x-tex\">I_{jk}=\\int_{\\mathrm{pixel}} S(u,v)\\,du\\,dv</annotation></semantics></math></span>","betti":"<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>β</mi><mo stretchy=\"false\">(</mo><mi>t</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mi>ρ</mi><mo stretchy=\"false\">(</mo><mi>t</mi><mo separator=\"true\">,</mo><mi>t</mi><mo stretchy=\"false\">)</mo></mrow><annotation encoding=\"application/x-tex\">\\beta(t)=\\rho(t,t)</annotation></semantics></math></span>","landscape":"<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>λ</mi><mi>k</mi></msub><mo stretchy=\"false\">(</mo><mi>t</mi><mo stretchy=\"false\">)</mo><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi mathvariant=\"normal\">∞</mi></msubsup><msub><mn mathvariant=\"bold\">1</mn><mrow><mo stretchy=\"false\">{</mo><mi>ρ</mi><mo stretchy=\"false\">(</mo><mi>t</mi><mo>−</mo><mi>h</mi><mo separator=\"true\">,</mo><mi>t</mi><mo>+</mo><mi>h</mi><mo stretchy=\"false\">)</mo><mo>≥</mo><mi>k</mi><mo stretchy=\"false\">}</mo></mrow></msub><mtext> </mtext><mi>d</mi><mi>h</mi><mo separator=\"true\">,</mo><mspace width=\"1em\"/><mi>k</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding=\"application/x-tex\">\\lambda_k(t)=\\int_0^\\infty \\mathbf{1}_{\\{\\rho(t-h,t+h)\\ge k\\}}\\,dh,\\quad k&gt;0</annotation></semantics></math></span>"};
+
+return {vectorFormulas};
 })();
 modules["mesh.mjs"]=(function(){
 /* Geometric primitives for the browser version of the supplied VTK scenes.
@@ -306,7 +339,7 @@ return {GEOMETRY_VERTEX,PEEL_FRAGMENT,QUAD_VERTEX,QUAD_FRAGMENT,DepthRenderer,re
 })();
 modules["scenes.mjs"]=(function(){
 const {Mesh,tube,sphere,cone,rgba,CRIMSON,SKY,WHITE,mix3,colorHeight,colorParameter,unit}=modules["mesh.mjs"];
-const {domainSpecs,warpedGrid,rank,surface,persistenceImage,landscape,landscapeKnots,bettiCurve}=modules["math-core.mjs"];
+const {HOMOLOGY_COLORS,domainSpecs,warpedGrid,rank,surface,persistenceImage,landscape,landscapeKnots,bettiCurve}=modules["math-core.mjs"];
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
 function plotRange(points,domain){return domain==='r2'?Math.max(3.25,Math.ceil(Math.max(0,...points.flatMap(p=>[Math.abs(p.x),Math.abs(p.y)])))+.25):3.25}
 const pos=(p,z=0)=>[p.x,p.y,z],planePoint=(x,y,z=0)=>[x,y,z];
@@ -329,11 +362,15 @@ function diagramMesh(mesh,points,domain,r){
  tube(mesh,curve,.042,cc,{sides:28});for(const [i,j,c] of [[0,1,rgba(SKY)],[curve.length-1,curve.length-2,rgba(CRIMSON)]]){
   const p=curve[i],q=curve[j],direction=unit(p.map((x,k)=>x-q[k]));cone(mesh,p,p.map((x,k)=>x+.22*direction[k]),.095,c);
  }
- for(const p of points){if(!p.m)continue;const color=p.m<0?SKY:CRIMSON,h=p.m,sign=Math.sign(h);
-  // Include the exact saturation height, so the gradient always ends at |z|=1.
+ const grouped=new Map();
+ for(const p of points)if(p.dim!==undefined){const key=p.x+','+p.y;const group=grouped.get(key)||[];group.push(p);grouped.set(key,group)}
+ for(const p of points){if(!p.m)continue;
+  const color=p.dim===undefined?(p.m<0?SKY:CRIMSON):normColor(HOMOLOGY_COLORS[p.dim]).slice(0,3),h=p.m,sign=Math.sign(h);
+  const group=grouped.get(p.x+','+p.y),n=group?.length||1,i=group?.indexOf(p)||0,angle=2*Math.PI*i/n;
+  const glyph=n>1?{...p,x:p.x+.10*Math.cos(angle),y:p.y+.10*Math.sin(angle)}:p;
   const z=[0,h,sign*Math.min(1,Math.abs(h))].sort((a,b)=>sign*(a-b));
   const zs=[...new Set(z)],cs=zs.map(v=>rgba(mix3(WHITE,color,Math.min(Math.abs(v),1))));
-  tube(mesh,zs.map(v=>pos(p,v)),.070,cs,{sides:36});sphere(mesh,pos(p,h),.105,rgba(color),{u:32,v:24});
+  tube(mesh,zs.map(v=>pos(glyph,v)),n>1?.047:.070,cs,{sides:36});sphere(mesh,pos(glyph,h),n>1?.066:.105,rgba(color),{u:32,v:24});
  }
 }
 function clip(poly,fn){let result=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],sa=fn(a),sb=fn(b);if(sa>=0)result.push(a);if(sa*sb<0){const t=sa/(sa-sb);result.push(a.map((v,j)=>v+t*(b[j]-v)))}}return result}
@@ -456,7 +493,8 @@ const rgb=(rgb,alpha=1)=>'rgba('+rgb.map(Math.round).join(',')+','+alpha+')';
 const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*Math.max(0,Math.min(1,t)));
 const gradient=t=>rgb(mix(BLUE,RED,t));
 const heightColor=(h,max,alpha=1)=>rgb(mix([255,255,255],h<0?BLUE:RED,Math.abs(h)/(max||1)),alpha);
-const dcols=['#4785b3','#dc143c','#8b62af','#3e917d'];
+const {HOMOLOGY_COLORS}=modules["math-core.mjs"];
+const dcols=HOMOLOGY_COLORS;
 const DEFAULT_AZ=-58*Math.PI/180,DEFAULT_EL=24*Math.PI/180;
 function resizeCanvas(canvas){
  const r=canvas.getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height),d=Math.min(globalThis.devicePixelRatio||1,2);
@@ -534,10 +572,10 @@ function drawComplex(canvas,cam,vertices,simplices,time,dims=[true,true,true,tru
  }
 }
 function drawBarcode(canvas,bars,time,maxT,dimVisible=[true,true,true,true]){
- const {ctx,w,h}=resizeCanvas(canvas);if(w<10||h<10)return;const shown=bars.filter(b=>dimVisible[b.dim]),left=37,right=17,top=18,bottom=35,iw=w-left-right,ih=h-top-bottom,T=Math.max(1,maxT),X=t=>left+t/(T+.32)*iw;
+ const {ctx,w,h}=resizeCanvas(canvas);if(w<10||h<10)return;const shown=bars.filter(b=>dimVisible[b.dim]),left=19,right=17,top=18,bottom=35,iw=w-left-right,ih=h-top-bottom,T=Math.max(1,maxT),X=t=>left+t/(T+.32)*iw;
  for(let t=0;t<=T;t+=Math.max(1,Math.ceil(T/7))){line(ctx,[[X(t),top],[X(t),h-bottom]],GRID,.7);text(ctx,t,[X(t),h-bottom+13],INK,11)}
  line(ctx,[[X(time),top],[X(time),h-bottom]],'#98a5b3',1,[4,4]);
- const step=Math.min(23,ih/Math.max(1,shown.length));for(let i=0;i<shown.length;i++){const b=shown[i],y=top+step*(i+.5),end=X(Number.isFinite(b.death)?b.death:T+.21),c=dcols[b.dim];text(ctx,'H'+b.dim,[left-8,y],INK,11,'right');line(ctx,[[X(b.birth),y],[end,y]],c,Math.min(3,Math.max(.75,step*.36)));dot(ctx,[X(b.birth),y],Math.min(2.5,step*.25),c);if(Number.isFinite(b.death))dot(ctx,[end,y],Math.min(2.5,step*.25),document.documentElement?.dataset?.theme==='dark'?'#142131':white,c);else arrow(ctx,[end-8,y],[end,y],c,1.6)}
+ const step=Math.min(23,ih/Math.max(1,shown.length));for(let i=0;i<shown.length;i++){const b=shown[i],y=top+step*(i+.5),end=X(Number.isFinite(b.death)?b.death:T+.21),c=dcols[b.dim];line(ctx,[[X(b.birth),y],[end,y]],c,Math.min(3,Math.max(.75,step*.36)));dot(ctx,[X(b.birth),y],Math.min(2.5,step*.25),c);if(Number.isFinite(b.death))dot(ctx,[end,y],Math.min(2.5,step*.25),document.documentElement?.dataset?.theme==='dark'?'#142131':white,c);else arrow(ctx,[end-8,y],[end,y],c,1.6)}
  line(ctx,[[left,h-bottom],[w-right,h-bottom]],INK,.9);text(ctx,'Filtration parameter',[left+iw/2,h-7],INK,12);if(!shown.length)text(ctx,'No intervals',[w/2,h/2],'#77828e',12);
 }
 
@@ -545,6 +583,7 @@ return {resizeCanvas,createOrbit,exportCanvas,drawDiagram,drawVector,drawComplex
 })();
 modules["vpd.mjs"]=(function(){
 const {domainSpecs,normalize,combine,intervals,warpedGrid}=modules["math-core.mjs"];
+const {vectorFormulas}=modules["vector-formulas.mjs"];
 const {createOrbit,drawDiagram,drawVector,exportCanvas}=modules["plots.mjs"];
 const $=s=>document.querySelector(s);
 let domain="r2",which="a",op="diff",state={},result=[],kind="rank";
@@ -557,7 +596,7 @@ const orbit=createOrbit(canvas,cam=>drawDiagram(canvas,cam,result,domain));
 let orb2=createOrbit(vcanvas,cam=>renderVector(cam));
 function getResult(){return op==="a"?normalize(state.a,domain):op==="b"?normalize(state.b,domain):combine(state.a,state.b,op==="diff"?-1:1,domain)}
 function opLabel(){return {a:"A",b:"B",diff:"A − B",sum:"A + B"}[op]}
-function refresh(){result=getResult();$("#diagram-title").textContent=opLabel();let n=result.reduce((s,p)=>s+Math.abs(p.m),0),positive=result.filter(p=>p.m>0).reduce((s,p)=>s+p.m,0),negative=n-positive;$("#diagram-result").textContent=result.length?result.map(p=>(p.m>0?"+":"")+p.m+" · ("+Number(p.x.toFixed(3))+", "+Number(p.y.toFixed(3))+")").join("  ;  "):"0 (empty support)";$("#support-count").textContent=result.length+" support "+(result.length===1?"point":"points")+" · total +"+positive+" / −"+negative;$("#domain-description").textContent=domainSpecs[domain].desc;orbit.render();showVectorControls();orb2.render();}
+function refresh(){result=getResult();$("#diagram-title").textContent=opLabel();$("#domain-description").textContent=domainSpecs[domain].desc;orbit.render();showVectorControls();orb2.render();}
 function buildRows(){
  table.replaceChildren();const grid=domain==="proper"?warpedGrid:null;$("#coordinate-heading").textContent=grid?"Grid point":"Birth";$("#death-heading").textContent=grid?"":"Death";
  state[which].forEach((p,i)=>{
@@ -571,7 +610,7 @@ function buildRows(){
   let del=document.createElement("button");del.type="button";del.className="del";del.textContent="×";del.setAttribute("aria-label","Remove "+which.toUpperCase()+" point "+(i+1));del.addEventListener("click",()=>{state[which].splice(i,1);buildRows();refresh()});cell().append(del);table.append(tr)
  });
 }
-function showVectorControls(){let valid=domainSpecs[domain].intervals||domain==="proper"&&result.every(p=>p.x<=p.y);$("#vector-disabled").hidden=valid;$("#vector-content").hidden=!valid;$("#gaussian-options").hidden=!(kind==="surface"||kind==="image");$("#image-options").hidden=kind!=="image";$("#landscape-options").hidden=kind!=="landscape";$("#vector-camera-reset").hidden=false;}
+function showVectorControls(){let valid=domainSpecs[domain].intervals||domain==="proper"&&result.every(p=>p.x<=p.y);$("#vector-panel").hidden=!valid;$("#gaussian-options").hidden=!(kind==="surface"||kind==="image");$("#image-options").hidden=kind!=="image";$("#landscape-options").hidden=kind!=="landscape";$("#vector-camera-reset").hidden=false;}
 const descriptions={
  rank:["Signed rank function","ρ(s,t) = ∑ mᵢ · 1{bᵢ ≤ s ≤ t < dᵢ}","For s ≤ t, the sum of the signed multiplicities of the intervals containing s and t."],
  surface:["Signed persistence surface","S(u,v) = ∑ mᵢ (dᵢ−bᵢ)ᵖ φσ(u−bᵢ, v−(dᵢ−bᵢ))","Here φσ is the centered isotropic Gaussian density. The coordinates are birth and persistence."],
@@ -582,7 +621,7 @@ const descriptions={
 function renderVector(cam){
  if(!(domainSpecs[domain].intervals||domain==="proper"&&result.every(p=>p.x<=p.y)))return;
  const desc=descriptions[kind];
- $("#vector-title").textContent=desc[0];$("#vector-formula").textContent=desc[1];$("#vector-explanation").textContent=desc[2];
+ $("#vector-title").textContent=desc[0];$("#vector-formula").innerHTML=vectorFormulas[kind];$("#vector-explanation").textContent=desc[2];
  drawVector(vcanvas,cam,result,domain,kind,sigma,power,resolution,layer);
  $("#vector-status").textContent=kind==="landscape"?("Index "+(layer==="both"?"−1 and +1":layer)):kind==="image"?(resolution+" × "+resolution+" pixels"):"";
  vcanvas.style.cursor="grab";
@@ -621,22 +660,17 @@ modules["complex.mjs"]=(function(){
 const {filtrationPreset,persistence,bettiNumbers,validateFiltration,simplexKey,restrictBarcode,finiteDiagram,removeSimplex,addSimplexWithFaces}=modules["math-core.mjs"];
 const {createOrbit,drawComplex,drawBarcode,drawDiagram,exportCanvas}=modules["plots.mjs"];
 const $=s=>document.querySelector(s);
-let data=filtrationPreset("tetra"),bars=persistence(data.simplices),time=3,dims=[true,true,true,true],barDims=[true,true,true,false],showLabels=true,timer=null;
+let data=filtrationPreset("tetra"),bars=persistence(data.simplices),time=3,dims=[true,true,true,true],barDims=[true,true,true,false],showLabels=false,timer=null;
 const canvas=$("#complex"),barcode=$("#barcode"),pd=$("#homology-diagram"),slider=$("#filtration-time");
 const orbit=createOrbit(canvas,cam=>drawComplex(canvas,cam,data.vertices,data.simplices,time,dims,showLabels),{az:-Math.PI*58/180,el:Math.PI*24/180});
 const maxTime=()=>Math.max(4,...data.simplices.map(s=>s.t));
 const status=(msg,error=false)=>{const el=$("#filtration-status");el.textContent=msg;el.classList.toggle('error',error)};
-const pdOrbit=createOrbit(pd,cam=>drawDiagram(pd,cam,finiteDiagram(displayedBars(),Number($("#transfer-dimension").value)),"r2"),{az:-Math.PI*58/180,el:Math.PI*24/180});
+const pdOrbit=createOrbit(pd,cam=>drawDiagram(pd,cam,barDims.flatMap((on,dim)=>on?finiteDiagram(displayedBars(),dim).map(p=>({...p,dim})):[]),"r2"),{az:-Math.PI*58/180,el:Math.PI*24/180});
 function displayedBars(){return $("#persistence-scope").value==="full"?bars:restrictBarcode(bars,time)}
 function drawPersistence(){
  const shown=displayedBars(),end=maxTime();
  drawBarcode(barcode,shown,time,end,barDims);pdOrbit.render();
- const dimension=Number($("#transfer-dimension").value);
- const essential=shown.filter(b=>b.dim===dimension&&!Number.isFinite(b.death));
- const groups=new Map();for(const b of essential)groups.set(b.birth,(groups.get(b.birth)||0)+1);
- $("#essential-intervals").textContent=essential.length?"Intervals with no observed death: "+[...groups].map(([b,n])=>"["+b+", ∞)"+(n>1?" × "+n:"")).join(", "):"No intervals at infinity.";
- const prefix=$("#persistence-scope").value!=="full";
- $("#persistence-note").textContent=prefix?"Intervals with no observed death are shown at infinity.":"Dashed line: current filtration parameter.";
+
 }
 function redraw(){
  time=Number(slider.value);$("#time-output").value=time.toFixed(2);$("#time-output").textContent=time.toFixed(2);
@@ -652,26 +686,30 @@ function populate(){
  const list=$("#birth-rows");list.replaceChildren();
  [...data.simplices].sort((a,b)=>a.v.length-b.v.length||simplexKey(a.v).localeCompare(simplexKey(b.v))).forEach(s=>{
   const tr=document.createElement('tr');const name='{'+s.v.join(', ')+'}';cell(tr,name);
-  cell(tr,numberInput(s.t,'Birth of '+name,.25,0,8,(v,inp)=>{const old=s.t;s.t=v;try{validateFiltration(data.simplices);status('');update()}catch{ s.t=old;inp.value=old;status('A face must be born no later than any simplex containing it.',true)}}));
+  cell(tr,numberInput(s.t,'Birth of '+name,'any',0,8,(v,inp)=>{const old=s.t;s.t=v;try{validateFiltration(data.simplices);status('');update()}catch{ s.t=old;inp.value=old;status('A face must be born no later than any simplex containing it.',true)}}));
   const del=document.createElement('button');del.type='button';del.className='del';del.textContent='×';del.setAttribute('aria-label','Delete simplex '+name+' and its cofaces');del.title='Delete simplex and its cofaces';del.addEventListener('click',()=>{data.simplices=removeSimplex(data.simplices,s.v);status('Simplex and its cofaces removed.');update()});cell(tr,del);list.append(tr);
  });
  const vertexList=$("#vertex-rows");vertexList.replaceChildren();
  data.vertices.forEach((v,i)=>{let tr=document.createElement('tr');cell(tr,String(i));v.forEach((x,j)=>cell(tr,numberInput(x,'Vertex '+i+' '+['x','y','z'][j],.1,-5,5,(y)=>{data.vertices[i][j]=y;redraw();status('')})));vertexList.append(tr)});
 }
-function load(){stop();data=filtrationPreset($("#complex-preset").value);slider.min=0;slider.value=3;status('');update();orbit.reset()}
-$("#complex-preset").addEventListener("change",load);slider.addEventListener("input",()=>{stop();redraw()});
+let original=structuredClone(data),initialTime=3;
+function install(){slider.min=0;slider.max=maxTime();slider.value=initialTime;status('');update();orbit.reset()}
+function load(){stop();const key=$("#complex-preset").value;const random=key.startsWith("random-");$("#random-settings").hidden=!random;
+ const count=Math.min(12,Math.max(4,Math.round($("#random-count").valueAsNumber||9)));$("#random-count").value=count;
+ data=filtrationPreset(key,{count,maxDimension:+$("#random-maxdim").value});original=structuredClone(data);initialTime=random?1.0:3;install()}
+function restore(){stop();data=structuredClone(original);install()}
+$("#complex-preset").addEventListener("change",load);$("#regenerate-complex").addEventListener("click",load);slider.addEventListener("input",()=>{stop();redraw()});
 $("#play-filtration").addEventListener("click",()=>{if(timer!==null){stop();return}if(+slider.value>=+slider.max)slider.value=0;$("#play-filtration").textContent="Pause";$("#play-filtration").setAttribute("aria-pressed","true");timer=setInterval(()=>{slider.value=Math.min(+slider.max,+slider.value+.05);redraw();if(+slider.value>=+slider.max)stop()},55)});
-$("#reset-filtration").addEventListener("click",load);$("#complex-camera-reset").addEventListener("click",orbit.reset);
+$("#reset-filtration").addEventListener("click",restore);$("#complex-camera-reset").addEventListener("click",orbit.reset);
 $("#export-complex").addEventListener("click",()=>exportCanvas(canvas,"simplicial-complex"));
-$("#persistence-scope").addEventListener("change",drawPersistence);$("#transfer-dimension").addEventListener("change",()=>{drawPersistence();});
+$("#persistence-scope").addEventListener("change",drawPersistence);
 document.querySelectorAll("[data-dimension]").forEach(x=>x.addEventListener("change",()=>{dims[+x.dataset.dimension]=x.checked;redraw()}));
 document.querySelectorAll("[data-bar-dimension]").forEach(x=>x.addEventListener("change",()=>{barDims[+x.dataset.barDimension]=x.checked;drawPersistence()}));
-$("#vertex-labels").addEventListener("change",e=>{showLabels=e.target.checked;redraw()});
 $("#export-barcode").addEventListener("click",()=>exportCanvas(barcode,"persistence-barcode"));
 $("#export-homology-diagram").addEventListener("click",()=>exportCanvas(pd,"persistence-diagram"));
 $("#add-vertex").addEventListener("click",()=>{if(data.vertices.length>=16){status('Maximum 16 vertices.',true);return}const i=data.vertices.length;const a=i*2.39996;data.vertices.push([+(1.3*Math.cos(a)).toFixed(2),+(1.3*Math.sin(a)).toFixed(2),0]);data.simplices.push({v:[i],t:Math.round(time*4)/4});status('');update()});
 $("#add-simplex").addEventListener("click",()=>{try{const raw=$("#simplex-vertices").value.trim();if(!raw||!/^\d+(?:\s*[, ]\s*\d+)*$/.test(raw))throw new Error('Enter vertex numbers separated by commas or spaces.');const v=raw.split(/[ ,]+/).map(Number);data.simplices=addSimplexWithFaces(data.simplices,v,$("#simplex-birth").valueAsNumber,data.vertices.length);$("#simplex-vertices").value='';status('');update()}catch(e){status(e.message,true)}});
-for(const which of ['a','b'])$("#transfer-"+which).addEventListener("click",()=>{const points=finiteDiagram(displayedBars(),Number($("#transfer-dimension").value));window.dispatchEvent(new CustomEvent('transferdiagram',{detail:{which,points}}));location.hash='virtual-persistence-diagrams'});
+
 if(typeof ResizeObserver!=="undefined")new ResizeObserver(drawPersistence).observe(barcode);else window.addEventListener("resize",drawPersistence);
 window.addEventListener("themechange",redraw);window.addEventListener("labchange",()=>{if(!$("#persistent-homology").hidden)redraw()});
 populate();redraw();

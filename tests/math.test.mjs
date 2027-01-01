@@ -40,3 +40,26 @@ test("deleting a face removes all cofaces while keeping the remaining filtration
  const {simplices}=filtrationPreset("tetra");const remaining=removeSimplex(simplices,[0,1]);
  assert.equal(remaining.length,11);assert.ok(validateFiltration(remaining));assert.ok(remaining.every(s=>!(s.v.includes(0)&&s.v.includes(1))));
 });
+
+test('additional examples are valid simplicial filtrations',()=>{
+ for(const key of ['triangle','square','annulus','suspension']){
+  const d=filtrationPreset(key);
+  assert.equal(validateFiltration(d.simplices),true);
+ }
+ assert.deepEqual(bettiNumbers(persistence(filtrationPreset('annulus').simplices),3),[1,1,0,0]);
+ assert.deepEqual(bettiNumbers(persistence(filtrationPreset('suspension').simplices),3),[1,0,1,0]);
+});
+test('random Vietoris–Rips filtration uses simplex diameters and includes every face',()=>{
+ let state=123;
+ const random=()=>((state=(Math.imul(1664525,state)+1013904223)>>>0)/2**32);
+ for(const key of ['random-square','random-ball','random-circle','random-sphere']){
+  const d=filtrationPreset(key,{count:6,maxDimension:2,random});
+  assert.equal(d.vertices.length,6);assert.equal(d.simplices.length,41);
+  assert.equal(validateFiltration(d.simplices),true);
+  for(const s of d.simplices){
+   let r=0;
+   for(const i of s.v)for(const j of s.v)r=Math.max(r,Math.hypot(...d.vertices[i].map((x,k)=>x-d.vertices[j][k])));
+   assert.equal(s.t,r);
+  }
+ }
+});

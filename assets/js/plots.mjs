@@ -7,7 +7,8 @@ const rgb=(rgb,alpha=1)=>'rgba('+rgb.map(Math.round).join(',')+','+alpha+')';
 const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*Math.max(0,Math.min(1,t)));
 const gradient=t=>rgb(mix(BLUE,RED,t));
 const heightColor=(h,max,alpha=1)=>rgb(mix([255,255,255],h<0?BLUE:RED,Math.abs(h)/(max||1)),alpha);
-const dcols=['#4785b3','#dc143c','#8b62af','#3e917d'];
+import {HOMOLOGY_COLORS} from './math-core.mjs';
+const dcols=HOMOLOGY_COLORS;
 const DEFAULT_AZ=-58*Math.PI/180,DEFAULT_EL=24*Math.PI/180;
 export function resizeCanvas(canvas){
  const r=canvas.getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height),d=Math.min(globalThis.devicePixelRatio||1,2);
@@ -85,9 +86,9 @@ export function drawComplex(canvas,cam,vertices,simplices,time,dims=[true,true,t
  }
 }
 export function drawBarcode(canvas,bars,time,maxT,dimVisible=[true,true,true,true]){
- const {ctx,w,h}=resizeCanvas(canvas);if(w<10||h<10)return;const shown=bars.filter(b=>dimVisible[b.dim]),left=37,right=17,top=18,bottom=35,iw=w-left-right,ih=h-top-bottom,T=Math.max(1,maxT),X=t=>left+t/(T+.32)*iw;
+ const {ctx,w,h}=resizeCanvas(canvas);if(w<10||h<10)return;const shown=bars.filter(b=>dimVisible[b.dim]),left=19,right=17,top=18,bottom=35,iw=w-left-right,ih=h-top-bottom,T=Math.max(1,maxT),X=t=>left+t/(T+.32)*iw;
  for(let t=0;t<=T;t+=Math.max(1,Math.ceil(T/7))){line(ctx,[[X(t),top],[X(t),h-bottom]],GRID,.7);text(ctx,t,[X(t),h-bottom+13],INK,11)}
  line(ctx,[[X(time),top],[X(time),h-bottom]],'#98a5b3',1,[4,4]);
- const step=Math.min(23,ih/Math.max(1,shown.length));for(let i=0;i<shown.length;i++){const b=shown[i],y=top+step*(i+.5),end=X(Number.isFinite(b.death)?b.death:T+.21),c=dcols[b.dim];text(ctx,'H'+b.dim,[left-8,y],INK,11,'right');line(ctx,[[X(b.birth),y],[end,y]],c,Math.min(3,Math.max(.75,step*.36)));dot(ctx,[X(b.birth),y],Math.min(2.5,step*.25),c);if(Number.isFinite(b.death))dot(ctx,[end,y],Math.min(2.5,step*.25),document.documentElement?.dataset?.theme==='dark'?'#142131':white,c);else arrow(ctx,[end-8,y],[end,y],c,1.6)}
+ const step=Math.min(23,ih/Math.max(1,shown.length));for(let i=0;i<shown.length;i++){const b=shown[i],y=top+step*(i+.5),end=X(Number.isFinite(b.death)?b.death:T+.21),c=dcols[b.dim];line(ctx,[[X(b.birth),y],[end,y]],c,Math.min(3,Math.max(.75,step*.36)));dot(ctx,[X(b.birth),y],Math.min(2.5,step*.25),c);if(Number.isFinite(b.death))dot(ctx,[end,y],Math.min(2.5,step*.25),document.documentElement?.dataset?.theme==='dark'?'#142131':white,c);else arrow(ctx,[end-8,y],[end,y],c,1.6)}
  line(ctx,[[left,h-bottom],[w-right,h-bottom]],INK,.9);text(ctx,'Filtration parameter',[left+iw/2,h-7],INK,12);if(!shown.length)text(ctx,'No intervals',[w/2,h/2],'#77828e',12);
 }

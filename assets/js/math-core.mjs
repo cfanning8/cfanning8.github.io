@@ -2,6 +2,7 @@
 // A point is {x,y,m}; m is a signed integer. Diagonal points are zero.
 export const POS="#dc143c";
 export const NEG="#87ceeb";
+export const HOMOLOGY_COLORS=["#4785b3","#dc143c","#8b62af","#3e917d"];
 export function warp(i,j){const s=1+.48*Math.hypot(i,j)**1.7;return [s*i,s*j];}
 const scale=3/Math.max(...Array.from({length:49},(_,k)=>warp(k%7-3,Math.floor(k/7)-3)).flat().map(Math.abs));
 export const warpedGrid=Array.from({length:49},(_,k)=>{const i=k%7-3,j=Math.floor(k/7)-3;const [x,y]=warp(i,j).map(v=>v*scale);return {i,j,x,y};});
@@ -66,7 +67,7 @@ export function persistence(simplices){
  return bars.sort((a,b)=>a.dim-b.dim||a.birth-b.birth||a.death-b.death)
 }
 export const bettiNumbers=(bars,t)=>[0,1,2,3].map(k=>bars.filter(b=>b.dim===k&&b.birth<=t&&t<b.death).length);
-export function filtrationPreset(key){
+export function filtrationPreset(key,options={}){
  let vertices,simplices=[],add=(v,t)=>simplices.push({v,t});
  if(key==="tetra"){
   vertices=[[-1.06,-.72,-.55],[1.06,-.72,-.55],[0,1.1,-.55],[0,0,1.2]];
@@ -77,6 +78,33 @@ export function filtrationPreset(key){
   for(let i=0;i<6;i++)add([i,(i+1)%6],1);
   for(let i=0;i<6;i++)add([i,6],2);
   for(let i=0;i<6;i++)add([i,(i+1)%6,6],3);
+ }else if(key.startsWith("random-")){
+  const count=Math.min(12,Math.max(4,Math.round(options.count||9))),dim=options.maxDimension===2?2:3;
+  const rand=options.random||Math.random;
+  vertices=Array.from({length:count},()=>{
+   if(key==="random-square")return [2.4*(rand()-.5),2.4*(rand()-.5),0];
+   const a=2*Math.PI*rand();
+   if(key==="random-circle")return [1.2*Math.cos(a),1.2*Math.sin(a),0];
+   const z=2*rand()-1,r=1.2*(key==="random-ball"?Math.cbrt(rand()):1),q=Math.sqrt(1-z*z);
+   return [r*q*Math.cos(a),r*q*Math.sin(a),r*z];
+  });
+  const distance=(i,j)=>Math.hypot(...vertices[i].map((x,k)=>x-vertices[j][k]));
+  // Vietoris--Rips filtration: each simplex enters at its diameter.
+  function expand(v,start,t){if(v.length)add(v,t);if(v.length===dim+1)return;
+   for(let i=start;i<count;i++){let d=t;for(const j of v)d=Math.max(d,distance(i,j));expand([...v,i],i+1,d)}
+  }
+  expand([],0,0);
+ }else if(key==="triangle"||key==="square"){
+  const n=key==="triangle"?3:4;vertices=Array.from({length:n},(_,i)=>[1.2*Math.cos(2*Math.PI*i/n),1.2*Math.sin(2*Math.PI*i/n),0]);
+  vertices.forEach((_,i)=>add([i],0));for(let i=0;i<n;i++)add([i,(i+1)%n],1);
+  if(n===4)add([0,2],2);for(let i=1;i<n-1;i++)add([0,i,i+1],3);
+ }else if(key==="annulus"){
+  const n=4;vertices=[1.45,.60].flatMap(r=>Array.from({length:n},(_,i)=>[r*Math.cos(2*Math.PI*i/n),r*Math.sin(2*Math.PI*i/n),0]));
+  vertices.forEach((_,i)=>add([i],0));
+  for(let i=0;i<n;i++){let j=(i+1)%n;add([i,j],1);add([i+n,j+n],1);add([i,i+n],2);add([i,j+n],2);add([i,j,j+n],3);add([i,i+n,j+n],3)}
+ }else if(key==="suspension"){
+  const n=5;vertices=Array.from({length:n},(_,i)=>[1.2*Math.cos(2*Math.PI*i/n),1.2*Math.sin(2*Math.PI*i/n),0]);vertices.push([0,0,1.3],[0,0,-1.3]);vertices.forEach((_,i)=>add([i],0));
+  for(let i=0;i<n;i++){let j=(i+1)%n;add([i,j],1);for(const a of [n,n+1]){add([i,a],2);add([i,j,a],3)}}
  }else{
   vertices=[[1.2,0,0],[-1.2,0,0],[0,1.2,0],[0,-1.2,0],[0,0,1.2],[0,0,-1.2],[0,0,0]];
   for(let i=0;i<6;i++)add([i],0);add([6],3);

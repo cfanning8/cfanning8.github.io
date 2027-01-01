@@ -1,5 +1,5 @@
 import {Mesh,tube,sphere,cone,rgba,CRIMSON,SKY,WHITE,mix3,colorHeight,colorParameter,unit} from './mesh.mjs';
-import {domainSpecs,warpedGrid,rank,surface,persistenceImage,landscape,landscapeKnots,bettiCurve} from './math-core.mjs';
+import {HOMOLOGY_COLORS,domainSpecs,warpedGrid,rank,surface,persistenceImage,landscape,landscapeKnots,bettiCurve} from './math-core.mjs';
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
 export function plotRange(points,domain){return domain==='r2'?Math.max(3.25,Math.ceil(Math.max(0,...points.flatMap(p=>[Math.abs(p.x),Math.abs(p.y)])))+.25):3.25}
 const pos=(p,z=0)=>[p.x,p.y,z],planePoint=(x,y,z=0)=>[x,y,z];
@@ -22,11 +22,15 @@ function diagramMesh(mesh,points,domain,r){
  tube(mesh,curve,.042,cc,{sides:28});for(const [i,j,c] of [[0,1,rgba(SKY)],[curve.length-1,curve.length-2,rgba(CRIMSON)]]){
   const p=curve[i],q=curve[j],direction=unit(p.map((x,k)=>x-q[k]));cone(mesh,p,p.map((x,k)=>x+.22*direction[k]),.095,c);
  }
- for(const p of points){if(!p.m)continue;const color=p.m<0?SKY:CRIMSON,h=p.m,sign=Math.sign(h);
-  // Include the exact saturation height, so the gradient always ends at |z|=1.
+ const grouped=new Map();
+ for(const p of points)if(p.dim!==undefined){const key=p.x+','+p.y;const group=grouped.get(key)||[];group.push(p);grouped.set(key,group)}
+ for(const p of points){if(!p.m)continue;
+  const color=p.dim===undefined?(p.m<0?SKY:CRIMSON):normColor(HOMOLOGY_COLORS[p.dim]).slice(0,3),h=p.m,sign=Math.sign(h);
+  const group=grouped.get(p.x+','+p.y),n=group?.length||1,i=group?.indexOf(p)||0,angle=2*Math.PI*i/n;
+  const glyph=n>1?{...p,x:p.x+.10*Math.cos(angle),y:p.y+.10*Math.sin(angle)}:p;
   const z=[0,h,sign*Math.min(1,Math.abs(h))].sort((a,b)=>sign*(a-b));
   const zs=[...new Set(z)],cs=zs.map(v=>rgba(mix3(WHITE,color,Math.min(Math.abs(v),1))));
-  tube(mesh,zs.map(v=>pos(p,v)),.070,cs,{sides:36});sphere(mesh,pos(p,h),.105,rgba(color),{u:32,v:24});
+  tube(mesh,zs.map(v=>pos(glyph,v)),n>1?.047:.070,cs,{sides:36});sphere(mesh,pos(glyph,h),n>1?.066:.105,rgba(color),{u:32,v:24});
  }
 }
 function clip(poly,fn){let result=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],sa=fn(a),sb=fn(b);if(sa>=0)result.push(a);if(sa*sb<0){const t=sa/(sa-sb);result.push(a.map((v,j)=>v+t*(b[j]-v)))}}return result}

@@ -181,6 +181,7 @@ modules["math-core.mjs"]=(function(){
 // A point is {x,y,m}; m is a signed integer. Diagonal points are zero.
 const POS="#dc143c";
 const NEG="#87ceeb";
+const HOMOLOGY_COLORS=["#4785b3","#dc143c","#8b62af","#3e917d"];
 function warp(i,j){const s=1+.48*Math.hypot(i,j)**1.7;return [s*i,s*j];}
 const scale=3/Math.max(...Array.from({length:49},(_,k)=>warp(k%7-3,Math.floor(k/7)-3)).flat().map(Math.abs));
 const warpedGrid=Array.from({length:49},(_,k)=>{const i=k%7-3,j=Math.floor(k/7)-3;const [x,y]=warp(i,j).map(v=>v*scale);return {i,j,x,y};});
@@ -245,7 +246,7 @@ function persistence(simplices){
  return bars.sort((a,b)=>a.dim-b.dim||a.birth-b.birth||a.death-b.death)
 }
 const bettiNumbers=(bars,t)=>[0,1,2,3].map(k=>bars.filter(b=>b.dim===k&&b.birth<=t&&t<b.death).length);
-function filtrationPreset(key){
+function filtrationPreset(key,options={}){
  let vertices,simplices=[],add=(v,t)=>simplices.push({v,t});
  if(key==="tetra"){
   vertices=[[-1.06,-.72,-.55],[1.06,-.72,-.55],[0,1.1,-.55],[0,0,1.2]];
@@ -256,6 +257,33 @@ function filtrationPreset(key){
   for(let i=0;i<6;i++)add([i,(i+1)%6],1);
   for(let i=0;i<6;i++)add([i,6],2);
   for(let i=0;i<6;i++)add([i,(i+1)%6,6],3);
+ }else if(key.startsWith("random-")){
+  const count=Math.min(12,Math.max(4,Math.round(options.count||9))),dim=options.maxDimension===2?2:3;
+  const rand=options.random||Math.random;
+  vertices=Array.from({length:count},()=>{
+   if(key==="random-square")return [2.4*(rand()-.5),2.4*(rand()-.5),0];
+   const a=2*Math.PI*rand();
+   if(key==="random-circle")return [1.2*Math.cos(a),1.2*Math.sin(a),0];
+   const z=2*rand()-1,r=1.2*(key==="random-ball"?Math.cbrt(rand()):1),q=Math.sqrt(1-z*z);
+   return [r*q*Math.cos(a),r*q*Math.sin(a),r*z];
+  });
+  const distance=(i,j)=>Math.hypot(...vertices[i].map((x,k)=>x-vertices[j][k]));
+  // Vietoris--Rips filtration: each simplex enters at its diameter.
+  function expand(v,start,t){if(v.length)add(v,t);if(v.length===dim+1)return;
+   for(let i=start;i<count;i++){let d=t;for(const j of v)d=Math.max(d,distance(i,j));expand([...v,i],i+1,d)}
+  }
+  expand([],0,0);
+ }else if(key==="triangle"||key==="square"){
+  const n=key==="triangle"?3:4;vertices=Array.from({length:n},(_,i)=>[1.2*Math.cos(2*Math.PI*i/n),1.2*Math.sin(2*Math.PI*i/n),0]);
+  vertices.forEach((_,i)=>add([i],0));for(let i=0;i<n;i++)add([i,(i+1)%n],1);
+  if(n===4)add([0,2],2);for(let i=1;i<n-1;i++)add([0,i,i+1],3);
+ }else if(key==="annulus"){
+  const n=4;vertices=[1.45,.60].flatMap(r=>Array.from({length:n},(_,i)=>[r*Math.cos(2*Math.PI*i/n),r*Math.sin(2*Math.PI*i/n),0]));
+  vertices.forEach((_,i)=>add([i],0));
+  for(let i=0;i<n;i++){let j=(i+1)%n;add([i,j],1);add([i+n,j+n],1);add([i,i+n],2);add([i,j+n],2);add([i,j,j+n],3);add([i,i+n,j+n],3)}
+ }else if(key==="suspension"){
+  const n=5;vertices=Array.from({length:n},(_,i)=>[1.2*Math.cos(2*Math.PI*i/n),1.2*Math.sin(2*Math.PI*i/n),0]);vertices.push([0,0,1.3],[0,0,-1.3]);vertices.forEach((_,i)=>add([i],0));
+  for(let i=0;i<n;i++){let j=(i+1)%n;add([i,j],1);for(const a of [n,n+1]){add([i,a],2);add([i,j,a],3)}}
  }else{
   vertices=[[1.2,0,0],[-1.2,0,0],[0,1.2,0],[0,-1.2,0],[0,0,1.2],[0,0,-1.2],[0,0,0]];
   for(let i=0;i<6;i++)add([i],0);add([6],3);
@@ -288,11 +316,11 @@ function addSimplexWithFaces(simplices,vertices,birth,vertexCount){
  insert(simplex);validateFiltration(next);return next;
 }
 
-return {POS,NEG,warp,warpedGrid,domainSpecs,isDistinguished,normalize,combine,intervals,rank,betti,surface,normalMass,persistenceImage,landscape,landscapeKnots,bettiCurve,simplexKey,faces,validateFiltration,persistence,bettiNumbers,filtrationPreset,restrictBarcode,finiteDiagram,removeSimplex,addSimplexWithFaces};
+return {POS,NEG,HOMOLOGY_COLORS,warp,warpedGrid,domainSpecs,isDistinguished,normalize,combine,intervals,rank,betti,surface,normalMass,persistenceImage,landscape,landscapeKnots,bettiCurve,simplexKey,faces,validateFiltration,persistence,bettiNumbers,filtrationPreset,restrictBarcode,finiteDiagram,removeSimplex,addSimplexWithFaces};
 })();
 modules["scenes.mjs"]=(function(){
 const {Mesh,tube,sphere,cone,rgba,CRIMSON,SKY,WHITE,mix3,colorHeight,colorParameter,unit}=modules["mesh.mjs"];
-const {domainSpecs,warpedGrid,rank,surface,persistenceImage,landscape,landscapeKnots,bettiCurve}=modules["math-core.mjs"];
+const {HOMOLOGY_COLORS,domainSpecs,warpedGrid,rank,surface,persistenceImage,landscape,landscapeKnots,bettiCurve}=modules["math-core.mjs"];
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
 function plotRange(points,domain){return domain==='r2'?Math.max(3.25,Math.ceil(Math.max(0,...points.flatMap(p=>[Math.abs(p.x),Math.abs(p.y)])))+.25):3.25}
 const pos=(p,z=0)=>[p.x,p.y,z],planePoint=(x,y,z=0)=>[x,y,z];
@@ -315,11 +343,15 @@ function diagramMesh(mesh,points,domain,r){
  tube(mesh,curve,.042,cc,{sides:28});for(const [i,j,c] of [[0,1,rgba(SKY)],[curve.length-1,curve.length-2,rgba(CRIMSON)]]){
   const p=curve[i],q=curve[j],direction=unit(p.map((x,k)=>x-q[k]));cone(mesh,p,p.map((x,k)=>x+.22*direction[k]),.095,c);
  }
- for(const p of points){if(!p.m)continue;const color=p.m<0?SKY:CRIMSON,h=p.m,sign=Math.sign(h);
-  // Include the exact saturation height, so the gradient always ends at |z|=1.
+ const grouped=new Map();
+ for(const p of points)if(p.dim!==undefined){const key=p.x+','+p.y;const group=grouped.get(key)||[];group.push(p);grouped.set(key,group)}
+ for(const p of points){if(!p.m)continue;
+  const color=p.dim===undefined?(p.m<0?SKY:CRIMSON):normColor(HOMOLOGY_COLORS[p.dim]).slice(0,3),h=p.m,sign=Math.sign(h);
+  const group=grouped.get(p.x+','+p.y),n=group?.length||1,i=group?.indexOf(p)||0,angle=2*Math.PI*i/n;
+  const glyph=n>1?{...p,x:p.x+.10*Math.cos(angle),y:p.y+.10*Math.sin(angle)}:p;
   const z=[0,h,sign*Math.min(1,Math.abs(h))].sort((a,b)=>sign*(a-b));
   const zs=[...new Set(z)],cs=zs.map(v=>rgba(mix3(WHITE,color,Math.min(Math.abs(v),1))));
-  tube(mesh,zs.map(v=>pos(p,v)),.070,cs,{sides:36});sphere(mesh,pos(p,h),.105,rgba(color),{u:32,v:24});
+  tube(mesh,zs.map(v=>pos(glyph,v)),n>1?.047:.070,cs,{sides:36});sphere(mesh,pos(glyph,h),n>1?.066:.105,rgba(color),{u:32,v:24});
  }
 }
 function clip(poly,fn){let result=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],sa=fn(a),sb=fn(b);if(sa>=0)result.push(a);if(sa*sb<0){const t=sa/(sa-sb);result.push(a.map((v,j)=>v+t*(b[j]-v)))}}return result}
@@ -442,7 +474,8 @@ const rgb=(rgb,alpha=1)=>'rgba('+rgb.map(Math.round).join(',')+','+alpha+')';
 const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*Math.max(0,Math.min(1,t)));
 const gradient=t=>rgb(mix(BLUE,RED,t));
 const heightColor=(h,max,alpha=1)=>rgb(mix([255,255,255],h<0?BLUE:RED,Math.abs(h)/(max||1)),alpha);
-const dcols=['#4785b3','#dc143c','#8b62af','#3e917d'];
+const {HOMOLOGY_COLORS}=modules["math-core.mjs"];
+const dcols=HOMOLOGY_COLORS;
 const DEFAULT_AZ=-58*Math.PI/180,DEFAULT_EL=24*Math.PI/180;
 function resizeCanvas(canvas){
  const r=canvas.getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height),d=Math.min(globalThis.devicePixelRatio||1,2);
@@ -520,10 +553,10 @@ function drawComplex(canvas,cam,vertices,simplices,time,dims=[true,true,true,tru
  }
 }
 function drawBarcode(canvas,bars,time,maxT,dimVisible=[true,true,true,true]){
- const {ctx,w,h}=resizeCanvas(canvas);if(w<10||h<10)return;const shown=bars.filter(b=>dimVisible[b.dim]),left=37,right=17,top=18,bottom=35,iw=w-left-right,ih=h-top-bottom,T=Math.max(1,maxT),X=t=>left+t/(T+.32)*iw;
+ const {ctx,w,h}=resizeCanvas(canvas);if(w<10||h<10)return;const shown=bars.filter(b=>dimVisible[b.dim]),left=19,right=17,top=18,bottom=35,iw=w-left-right,ih=h-top-bottom,T=Math.max(1,maxT),X=t=>left+t/(T+.32)*iw;
  for(let t=0;t<=T;t+=Math.max(1,Math.ceil(T/7))){line(ctx,[[X(t),top],[X(t),h-bottom]],GRID,.7);text(ctx,t,[X(t),h-bottom+13],INK,11)}
  line(ctx,[[X(time),top],[X(time),h-bottom]],'#98a5b3',1,[4,4]);
- const step=Math.min(23,ih/Math.max(1,shown.length));for(let i=0;i<shown.length;i++){const b=shown[i],y=top+step*(i+.5),end=X(Number.isFinite(b.death)?b.death:T+.21),c=dcols[b.dim];text(ctx,'H'+b.dim,[left-8,y],INK,11,'right');line(ctx,[[X(b.birth),y],[end,y]],c,Math.min(3,Math.max(.75,step*.36)));dot(ctx,[X(b.birth),y],Math.min(2.5,step*.25),c);if(Number.isFinite(b.death))dot(ctx,[end,y],Math.min(2.5,step*.25),document.documentElement?.dataset?.theme==='dark'?'#142131':white,c);else arrow(ctx,[end-8,y],[end,y],c,1.6)}
+ const step=Math.min(23,ih/Math.max(1,shown.length));for(let i=0;i<shown.length;i++){const b=shown[i],y=top+step*(i+.5),end=X(Number.isFinite(b.death)?b.death:T+.21),c=dcols[b.dim];line(ctx,[[X(b.birth),y],[end,y]],c,Math.min(3,Math.max(.75,step*.36)));dot(ctx,[X(b.birth),y],Math.min(2.5,step*.25),c);if(Number.isFinite(b.death))dot(ctx,[end,y],Math.min(2.5,step*.25),document.documentElement?.dataset?.theme==='dark'?'#142131':white,c);else arrow(ctx,[end-8,y],[end,y],c,1.6)}
  line(ctx,[[left,h-bottom],[w-right,h-bottom]],INK,.9);text(ctx,'Filtration parameter',[left+iw/2,h-7],INK,12);if(!shown.length)text(ctx,'No intervals',[w/2,h/2],'#77828e',12);
 }
 

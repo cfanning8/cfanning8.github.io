@@ -1,0 +1,426 @@
+{
+  "graph-theory": [
+    {
+      "kind": "outline",
+      "title": "Course Outline",
+      "slug": "course-outline",
+      "rel": "Lecture_Notes/Course_Outline.tex",
+      "week": null
+    },
+    {
+      "kind": "lecture",
+      "title": "Graphs and Digraphs",
+      "slug": "lecture-01",
+      "rel": "Lecture_Notes/week_1/L01_Graphs_and_Digraphs_blank.tex",
+      "week": 1
+    },
+    {
+      "kind": "lecture",
+      "title": "Common Families and Graph Models",
+      "slug": "lecture-02",
+      "rel": "Lecture_Notes/week_1/L02_Common_Families_and_Graph_Models_blank.tex",
+      "week": 1
+    },
+    {
+      "kind": "lecture",
+      "title": "Gray Codes and Traveling Salesman Problems",
+      "slug": "lecture-16",
+      "rel": "Lecture_Notes/week_10/L16_Gray_Codes_and_Traveling_Salesman_Problems_blank.tex",
+      "week": 10
+    },
+    {
+      "kind": "lecture",
+      "title": "Planarity and Kuratowskis Theorem",
+      "slug": "lecture-17",
+      "rel": "Lecture_Notes/week_10/L17_Planarity_and_Kuratowskis_Theorem_blank.tex",
+      "week": 10
+    },
+    {
+      "kind": "lecture",
+      "title": "Vertex Colorings",
+      "slug": "lecture-18",
+      "rel": "Lecture_Notes/week_11/L18_Vertex_Colorings_blank.tex",
+      "week": 11
+    },
+    {
+      "kind": "lecture",
+      "title": "Edge Colorings and Factorization",
+      "slug": "lecture-19",
+      "rel": "Lecture_Notes/week_11/L19_Edge_Colorings_and_Factorization_blank.tex",
+      "week": 11
+    },
+    {
+      "kind": "lecture",
+      "title": "Directed Paths and Strong Components",
+      "slug": "lecture-20",
+      "rel": "Lecture_Notes/week_12/L20_Directed_Paths_and_Strong_Components_blank.tex",
+      "week": 12
+    },
+    {
+      "kind": "lecture",
+      "title": "Relations and Tournaments",
+      "slug": "lecture-21",
+      "rel": "Lecture_Notes/week_12/L21_Relations_and_Tournaments_blank.tex",
+      "week": 12
+    },
+    {
+      "kind": "lecture",
+      "title": "Flows Cuts and the Maximum-Flow Algorithm",
+      "slug": "lecture-22",
+      "rel": "Lecture_Notes/week_13/L22_Flows_Cuts_and_the_Maximum-Flow_Algorithm_blank.tex",
+      "week": 13
+    },
+    {
+      "kind": "lecture",
+      "title": "Flows and Connectivity",
+      "slug": "lecture-23",
+      "rel": "Lecture_Notes/week_13/L23_Flows_and_Connectivity_blank.tex",
+      "week": 13
+    },
+    {
+      "kind": "lecture",
+      "title": "Matchings Transversals and Vertex Covers",
+      "slug": "lecture-24",
+      "rel": "Lecture_Notes/week_14/L24_Matchings_Transversals_and_Vertex_Covers_blank.tex",
+      "week": 14
+    },
+    {
+      "kind": "lecture",
+      "title": "Automorphisms and Counting Colorings",
+      "slug": "lecture-25",
+      "rel": "Lecture_Notes/week_14/L25_Automorphisms_and_Counting_Colorings_blank.tex",
+      "week": 14
+    },
+    {
+      "kind": "lecture",
+      "title": "Walks Paths and Cycles",
+      "slug": "lecture-03",
+      "rel": "Lecture_Notes/week_2/L03_Walks_Paths_and_Cycles_blank.tex",
+      "week": 2
+    },
+    {
+      "kind": "lecture",
+      "title": "Isomorphism and Automorphisms",
+      "slug": "lecture-04",
+      "rel": "Lecture_Notes/week_2/L04_Isomorphism_and_Automorphisms_blank.tex",
+      "week": 2
+    },
+    {
+      "kind": "lecture",
+      "title": "Subgraphs and Graph Operations",
+      "slug": "lecture-05",
+      "rel": "Lecture_Notes/week_3/L05_Subgraphs_and_Graph_Operations_blank.tex",
+      "week": 3
+    },
+    {
+      "kind": "lecture",
+      "title": "Non-Isomorphism Matrices and Products",
+      "slug": "lecture-06",
+      "rel": "Lecture_Notes/week_3/L06_Non-Isomorphism_Matrices_and_Products_blank.tex",
+      "week": 3
+    },
+    {
+      "kind": "lecture",
+      "title": "Trees and Rooted Trees",
+      "slug": "lecture-07",
+      "rel": "Lecture_Notes/week_4/L07_Trees_and_Rooted_Trees_blank.tex",
+      "week": 4
+    },
+    {
+      "kind": "lecture",
+      "title": "Huffman Codes and Prufer Encoding",
+      "slug": "lecture-08",
+      "rel": "Lecture_Notes/week_4/L08_Huffman_Codes_and_Prufer_Encoding_blank.tex",
+      "week": 4
+    },
+    {
+      "kind": "lecture",
+      "title": "Tree Growing",
+      "slug": "lecture-09",
+      "rel": "Lecture_Notes/week_5/L09_Tree_Growing_blank.tex",
+      "week": 5
+    },
+    {
+      "kind": "lecture",
+      "title": "Minimum Spanning Trees and Shortest Paths",
+      "slug": "lecture-10",
+      "rel": "Lecture_Notes/week_5/L10_Minimum_Spanning_Trees_and_Shortest_Paths_blank.tex",
+      "week": 5
+    },
+    {
+      "kind": "lecture",
+      "title": "Vertex and Edge Connectivity",
+      "slug": "lecture-11",
+      "rel": "Lecture_Notes/week_6/L11_Vertex_and_Edge_Connectivity_blank.tex",
+      "week": 6
+    },
+    {
+      "kind": "lecture",
+      "title": "Mengers Theorems",
+      "slug": "lecture-12",
+      "rel": "Lecture_Notes/week_6/L12_Mengers_Theorems_blank.tex",
+      "week": 6
+    },
+    {
+      "kind": "lecture",
+      "title": "Eulerian Trails and Tours",
+      "slug": "lecture-13",
+      "rel": "Lecture_Notes/week_7/L13_Eulerian_Trails_and_Tours_blank.tex",
+      "week": 7
+    },
+    {
+      "kind": "lecture",
+      "title": "DeBruijn Sequences and Postman Problems",
+      "slug": "lecture-14",
+      "rel": "Lecture_Notes/week_7/L14_DeBruijn_Sequences_and_Postman_Problems_blank.tex",
+      "week": 7
+    },
+    {
+      "kind": "lecture",
+      "title": "Hamiltonian Paths and Cycles",
+      "slug": "lecture-15",
+      "rel": "Lecture_Notes/week_9/L15_Hamiltonian_Paths_and_Cycles_blank.tex",
+      "week": 9
+    },
+    {
+      "kind": "homework",
+      "title": "Homework 1",
+      "slug": "homework-1",
+      "rel": "Homeworks/HW1.tex",
+      "week": null
+    },
+    {
+      "kind": "homework",
+      "title": "Homework 3",
+      "slug": "homework-3",
+      "rel": "Homeworks/HW3.tex",
+      "week": null
+    },
+    {
+      "kind": "homework",
+      "title": "Homework 2",
+      "slug": "homework-2",
+      "rel": "Homeworks/homework_2/HW2.tex",
+      "week": null
+    },
+    {
+      "kind": "homework",
+      "title": "Homework 4",
+      "slug": "homework-4",
+      "rel": "Homeworks/homework_4/HW4.tex",
+      "week": null
+    }
+  ],
+  "discrete-and-combinatorial-mathematics": [
+    {
+      "kind": "outline",
+      "title": "Course Outline",
+      "slug": "course-outline",
+      "rel": "Lecture_Notes/Course_Outline.tex",
+      "week": null
+    },
+    {
+      "kind": "lecture",
+      "title": "The Rules of Sum and Product",
+      "slug": "lecture-01",
+      "rel": "Lecture_Notes/week_1/L01_The_Rules_of_Sum_and_Product_blank.tex",
+      "week": 1
+    },
+    {
+      "kind": "lecture",
+      "title": "Permutations",
+      "slug": "lecture-02",
+      "rel": "Lecture_Notes/week_1/L02_Permutations_blank.tex",
+      "week": 1
+    },
+    {
+      "kind": "lecture",
+      "title": "The Principle of Inclusion and Exclusion",
+      "slug": "lecture-19",
+      "rel": "Lecture_Notes/week_10/L19_The_Principle_of_Inclusion_and_Exclusion_blank.tex",
+      "week": 10
+    },
+    {
+      "kind": "lecture",
+      "title": "Generalizations of the Principle",
+      "slug": "lecture-20",
+      "rel": "Lecture_Notes/week_10/L20_Generalizations_of_the_Principle_blank.tex",
+      "week": 10
+    },
+    {
+      "kind": "lecture",
+      "title": "Derangements Rook Polynomials and Forbidden Positions",
+      "slug": "lecture-21",
+      "rel": "Lecture_Notes/week_11/L21_Derangements_Rook_Polynomials_and_Forbidden_Positions_blank.tex",
+      "week": 11
+    },
+    {
+      "kind": "lecture",
+      "title": "Generating Functions",
+      "slug": "lecture-22",
+      "rel": "Lecture_Notes/week_12/L22_Generating_Functions_blank.tex",
+      "week": 12
+    },
+    {
+      "kind": "lecture",
+      "title": "Partitions of Integers",
+      "slug": "lecture-23",
+      "rel": "Lecture_Notes/week_12/L23_Partitions_of_Integers_blank.tex",
+      "week": 12
+    },
+    {
+      "kind": "lecture",
+      "title": "The Exponential Generating Function and First-Order Recurrence Relations",
+      "slug": "lecture-24",
+      "rel": "Lecture_Notes/week_13/L24_The_Exponential_Generating_Function_and_First-Order_Recurrence_Relations_blank.tex",
+      "week": 13
+    },
+    {
+      "kind": "lecture",
+      "title": "Second-Order Recurrence Relations and the Method of Generating Functions",
+      "slug": "lecture-25",
+      "rel": "Lecture_Notes/week_13/L25_Second-Order_Recurrence_Relations_and_the_Method_of_Generating_Functions_blank.tex",
+      "week": 13
+    },
+    {
+      "kind": "lecture",
+      "title": "Combinations The Binomial Theorem",
+      "slug": "lecture-03",
+      "rel": "Lecture_Notes/week_2/L03_Combinations_The_Binomial_Theorem_blank.tex",
+      "week": 2
+    },
+    {
+      "kind": "lecture",
+      "title": "Combinations with Repetition",
+      "slug": "lecture-04",
+      "rel": "Lecture_Notes/week_2/L04_Combinations_with_Repetition_blank.tex",
+      "week": 2
+    },
+    {
+      "kind": "lecture",
+      "title": "The Catalan Numbers",
+      "slug": "lecture-05",
+      "rel": "Lecture_Notes/week_3/L05_The_Catalan_Numbers_blank.tex",
+      "week": 3
+    },
+    {
+      "kind": "lecture",
+      "title": "Fundamentals of Logic",
+      "slug": "lecture-06",
+      "rel": "Lecture_Notes/week_3/L06_Fundamentals_of_Logic_blank.tex",
+      "week": 3
+    },
+    {
+      "kind": "lecture",
+      "title": "Sets Set Operations and Venn Diagrams",
+      "slug": "lecture-07",
+      "rel": "Lecture_Notes/week_4/L07_Sets_Set_Operations_and_Venn_Diagrams_blank.tex",
+      "week": 4
+    },
+    {
+      "kind": "lecture",
+      "title": "Probability and the Axioms of Probability",
+      "slug": "lecture-08",
+      "rel": "Lecture_Notes/week_4/L08_Probability_and_the_Axioms_of_Probability_blank.tex",
+      "week": 4
+    },
+    {
+      "kind": "lecture",
+      "title": "Conditional Probability and Independence",
+      "slug": "lecture-09",
+      "rel": "Lecture_Notes/week_5/L09_Conditional_Probability_and_Independence_blank.tex",
+      "week": 5
+    },
+    {
+      "kind": "lecture",
+      "title": "Discrete Random Variables",
+      "slug": "lecture-10",
+      "rel": "Lecture_Notes/week_5/L10_Discrete_Random_Variables_blank.tex",
+      "week": 5
+    },
+    {
+      "kind": "lecture",
+      "title": "Mathematical Induction",
+      "slug": "lecture-11",
+      "rel": "Lecture_Notes/week_6/L11_Mathematical_Induction_blank.tex",
+      "week": 6
+    },
+    {
+      "kind": "lecture",
+      "title": "Recursive Definitions",
+      "slug": "lecture-12",
+      "rel": "Lecture_Notes/week_6/L12_Recursive_Definitions_blank.tex",
+      "week": 6
+    },
+    {
+      "kind": "lecture",
+      "title": "Cartesian Products Relations and Functions",
+      "slug": "lecture-13",
+      "rel": "Lecture_Notes/week_7/L13_Cartesian_Products_Relations_and_Functions_blank.tex",
+      "week": 7
+    },
+    {
+      "kind": "lecture",
+      "title": "Onto Functions Stirling Numbers and Special Functions",
+      "slug": "lecture-14",
+      "rel": "Lecture_Notes/week_7/L14_Onto_Functions_Stirling_Numbers_and_Special_Functions_blank.tex",
+      "week": 7
+    },
+    {
+      "kind": "lecture",
+      "title": "The Pigeonhole Principle",
+      "slug": "lecture-15",
+      "rel": "Lecture_Notes/week_8/L15_The_Pigeonhole_Principle_blank.tex",
+      "week": 8
+    },
+    {
+      "kind": "lecture",
+      "title": "Function Composition and Inverse Functions",
+      "slug": "lecture-16",
+      "rel": "Lecture_Notes/week_8/L16_Function_Composition_and_Inverse_Functions_blank.tex",
+      "week": 8
+    },
+    {
+      "kind": "lecture",
+      "title": "Computational Complexity",
+      "slug": "lecture-17",
+      "rel": "Lecture_Notes/week_9/L17_Computational_Complexity_blank.tex",
+      "week": 9
+    },
+    {
+      "kind": "lecture",
+      "title": "Analysis of Algorithms",
+      "slug": "lecture-18",
+      "rel": "Lecture_Notes/week_9/L18_Analysis_of_Algorithms_blank.tex",
+      "week": 9
+    },
+    {
+      "kind": "homework",
+      "title": "Homework 1",
+      "slug": "homework-1",
+      "rel": "Homeworks/HW1.tex",
+      "week": null
+    },
+    {
+      "kind": "homework",
+      "title": "Homework 2",
+      "slug": "homework-2",
+      "rel": "Homeworks/HW2.tex",
+      "week": null
+    },
+    {
+      "kind": "homework",
+      "title": "Homework 3",
+      "slug": "homework-3",
+      "rel": "Homeworks/HW3.tex",
+      "week": null
+    },
+    {
+      "kind": "homework",
+      "title": "Homework 4",
+      "slug": "homework-4",
+      "rel": "Homeworks/HW4.tex",
+      "week": null
+    }
+  ]
+}

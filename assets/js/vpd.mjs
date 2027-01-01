@@ -1,4 +1,5 @@
 import {domainSpecs,normalize,combine,intervals,warpedGrid} from "./math-core.mjs";
+import {vectorFormulas} from "./vector-formulas.mjs";
 import {createOrbit,drawDiagram,drawVector,exportCanvas} from "./plots.mjs";
 const $=s=>document.querySelector(s);
 let domain="r2",which="a",op="diff",state={},result=[],kind="rank";
@@ -11,7 +12,7 @@ const orbit=createOrbit(canvas,cam=>drawDiagram(canvas,cam,result,domain));
 let orb2=createOrbit(vcanvas,cam=>renderVector(cam));
 function getResult(){return op==="a"?normalize(state.a,domain):op==="b"?normalize(state.b,domain):combine(state.a,state.b,op==="diff"?-1:1,domain)}
 function opLabel(){return {a:"A",b:"B",diff:"A − B",sum:"A + B"}[op]}
-function refresh(){result=getResult();$("#diagram-title").textContent=opLabel();let n=result.reduce((s,p)=>s+Math.abs(p.m),0),positive=result.filter(p=>p.m>0).reduce((s,p)=>s+p.m,0),negative=n-positive;$("#diagram-result").textContent=result.length?result.map(p=>(p.m>0?"+":"")+p.m+" · ("+Number(p.x.toFixed(3))+", "+Number(p.y.toFixed(3))+")").join("  ;  "):"0 (empty support)";$("#support-count").textContent=result.length+" support "+(result.length===1?"point":"points")+" · total +"+positive+" / −"+negative;$("#domain-description").textContent=domainSpecs[domain].desc;orbit.render();showVectorControls();orb2.render();}
+function refresh(){result=getResult();$("#diagram-title").textContent=opLabel();$("#domain-description").textContent=domainSpecs[domain].desc;orbit.render();showVectorControls();orb2.render();}
 function buildRows(){
  table.replaceChildren();const grid=domain==="proper"?warpedGrid:null;$("#coordinate-heading").textContent=grid?"Grid point":"Birth";$("#death-heading").textContent=grid?"":"Death";
  state[which].forEach((p,i)=>{
@@ -25,7 +26,7 @@ function buildRows(){
   let del=document.createElement("button");del.type="button";del.className="del";del.textContent="×";del.setAttribute("aria-label","Remove "+which.toUpperCase()+" point "+(i+1));del.addEventListener("click",()=>{state[which].splice(i,1);buildRows();refresh()});cell().append(del);table.append(tr)
  });
 }
-function showVectorControls(){let valid=domainSpecs[domain].intervals||domain==="proper"&&result.every(p=>p.x<=p.y);$("#vector-disabled").hidden=valid;$("#vector-content").hidden=!valid;$("#gaussian-options").hidden=!(kind==="surface"||kind==="image");$("#image-options").hidden=kind!=="image";$("#landscape-options").hidden=kind!=="landscape";$("#vector-camera-reset").hidden=false;}
+function showVectorControls(){let valid=domainSpecs[domain].intervals||domain==="proper"&&result.every(p=>p.x<=p.y);$("#vector-panel").hidden=!valid;$("#gaussian-options").hidden=!(kind==="surface"||kind==="image");$("#image-options").hidden=kind!=="image";$("#landscape-options").hidden=kind!=="landscape";$("#vector-camera-reset").hidden=false;}
 const descriptions={
  rank:["Signed rank function","ρ(s,t) = ∑ mᵢ · 1{bᵢ ≤ s ≤ t < dᵢ}","For s ≤ t, the sum of the signed multiplicities of the intervals containing s and t."],
  surface:["Signed persistence surface","S(u,v) = ∑ mᵢ (dᵢ−bᵢ)ᵖ φσ(u−bᵢ, v−(dᵢ−bᵢ))","Here φσ is the centered isotropic Gaussian density. The coordinates are birth and persistence."],
@@ -36,7 +37,7 @@ const descriptions={
 function renderVector(cam){
  if(!(domainSpecs[domain].intervals||domain==="proper"&&result.every(p=>p.x<=p.y)))return;
  const desc=descriptions[kind];
- $("#vector-title").textContent=desc[0];$("#vector-formula").textContent=desc[1];$("#vector-explanation").textContent=desc[2];
+ $("#vector-title").textContent=desc[0];$("#vector-formula").innerHTML=vectorFormulas[kind];$("#vector-explanation").textContent=desc[2];
  drawVector(vcanvas,cam,result,domain,kind,sigma,power,resolution,layer);
  $("#vector-status").textContent=kind==="landscape"?("Index "+(layer==="both"?"−1 and +1":layer)):kind==="image"?(resolution+" × "+resolution+" pixels"):"";
  vcanvas.style.cursor="grab";
